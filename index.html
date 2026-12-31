@@ -90,7 +90,7 @@
               Copy Invite Link
             </button>
           </div>
-          <p class="text-sm text-slate-500">Shared lecture tracker for two study partners · <span class="text-xs font-medium text-indigo-600">v2.1 Auto-Cloud</span></p>
+          <p class="text-sm text-slate-500">Shared lecture tracker for two study partners · <span class="text-xs font-medium text-indigo-600">v2.2 Live-Fixed</span></p>
         </div>
       </div>
 
@@ -333,39 +333,21 @@
         appId: "1:624808104564:web:2d2a2cbfe8306c8cebf721",
         measurementId: "G-7EJ5WT9HEG"
       };
+
       let cloudDb = null;
       let cloudUnsubscribe = null;
       let cloudRoomCode = 'STUDY-101';
       let cloudStatus = 'local'; // 'local' | 'connecting' | 'connected' | 'error'
       let isApplyingRemote = false;
       let lastCloudError = '';
+      let lastPoppedKey = null;
 
-      function getRoomFromUrl() {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const room = params.get('room');
-          if (room && room.trim()) return sanitizeRoomCode(room);
-        } catch (e) {}
-        return null;
-      }
-
-      function buildInviteLink(roomCode) {
-        const clean = sanitizeRoomCode(roomCode);
-        try {
-          const url = new URL(window.location.href);
-          url.searchParams.set('room', clean);
-          return url.toString();
-        } catch (e) {
-          return `?room=${clean}`;
-        }
-      }
       let channel = null;
       try {
         if (typeof BroadcastChannel !== 'undefined') {
           channel = new BroadcastChannel('duotrack_live_sync');
         }
       } catch (e) {
-        // Blocked in opaque origins (e.g. Android content:// URIs)
         channel = null;
       }
 
@@ -411,6 +393,30 @@
         ]
       };
 
+      function sanitizeRoomCode(raw) {
+        return (raw || 'STUDY-101').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32) || 'STUDY-101';
+      }
+
+      function getRoomFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const room = params.get('room');
+          if (room && room.trim()) return sanitizeRoomCode(room);
+        } catch (e) {}
+        return null;
+      }
+
+      function buildInviteLink(roomCode) {
+        const clean = sanitizeRoomCode(roomCode);
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('room', clean);
+          return url.toString();
+        } catch (e) {
+          return 'https://mit28404-code.github.io/Duotrack/?room=' + clean;
+        }
+      }
+
       function loadState() {
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
@@ -425,309 +431,23 @@
               };
             }
           }
-        } catch (err) {
-          // Safe fallback in restricted preview storage
-        }
+        } catch (err) {}
         return JSON.parse(JSON.stringify(defaultState));
       }
+
+      let state = loadState();
 
       function saveState(broadcast = true) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          // Ignore storage quota / restriction errors
-        }
+        } catch (err) {}
         if (broadcast && channel) {
-          channel.postMessage({ type: 'SYNC_STATE', state });
+          try { channel.postMessage({ type: 'SYNC_STATE', state }); } catch (e) {}
         }
         if (broadcast && cloudStatus === 'connected' && !isApplyingRemote) {
           pushStateToCloud();
         }
       }
-
-      function sanitizeRoomCode(raw) {
-        return (raw || 'STUDY-101').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32) || 'STUDY-101';
-      }
-
-      function parseFirebaseConfig(rawText) {
-        const text = (rawText || '').trim();
-        if (!text) throw new Error('Please paste your Firebase config first.');
-        // First try strict JSON
-        try {
-          const obj = JSON.parse(text);
-          if (obj && obj.apiKey && obj.projectId) return obj;
-        } catch (e) {
-          // Fallback: parse simple JS object literals (e.g. copied directly from Firebase Console)
-          const extracted = {};
-          const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
-          keys.forEach((key) => {
-            const re = new RegExp(key + "\\s*[:=]\\s*['\"]([^'\"]+)['\"]");
-            const m = text.match(re);
-            if (m && m[1]) extracted[key] = m[1].trim();
-          });
-          if (extracted.apiKey && extracted.projectId) return extracted;
-        }
-        throw new Error('Could not find valid apiKey and projectId. Paste the full firebaseConfig JSON.');
-      }
-
-      function updateSyncUI() {
-        const dot = document.getElementById('syncStatusDot');
-        const text = document.getElementById('syncStatusText');
-        const btn = document.getElementById('syncStatusBtn');
-        const banner = document.getElementById('syncModalBanner');
-        const disconnectBtn = document.getElementById('disconnectCloudBtn');
-
-        if (cloudStatus === 'connected') {
-          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot';
-          text.textContent = `Cloud Live · ${cloudRoomCode}`;
-          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
-          banner.innerHTML = `<strong>Connected!</strong> Any change in room <code class="bg-emerald-100 px-1 py-0.5 rounded">${escapeHtml(cloudRoomCode)}</code> syncs live across devices.`;
-          disconnectBtn.classList.remove('hidden');
-        } else if (cloudStatus === 'connecting') {
-          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 transition cursor-pointer';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 live-dot';
-          text.textContent = `Connecting · ${cloudRoomCode}...`;
-          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200';
-          banner.textContent = `Connecting to Firestore room ${cloudRoomCode}...`;
-          disconnectBtn.classList.add('hidden');
-        } else if (cloudStatus === 'error') {
-          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-          text.textContent = 'Sync Error · Retry';
-          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
-          banner.textContent = lastCloudError ? ('Sync error: ' + lastCloudError) : 'Could not connect to Firestore. Check your config and Firestore rules, then try again.';
-          disconnectBtn.classList.remove('hidden');
-        } else {
-          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-          text.textContent = 'Local Mode · Connect Cloud Sync';
-          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
-          banner.innerHTML = 'Currently in <strong>Local Mode</strong>. Changes sync across tabs in this browser only until you connect Firebase.';
-          disconnectBtn.classList.add('hidden');
-        }
-      }
-
-      function pushStateToCloud() {
-        if (!cloudDb || cloudStatus !== 'connected') return;
-        try {
-          cloudDb.collection('duotrack_rooms').doc(cloudRoomCode).set({
-            lectures: state.lectures,
-            activity: state.activity,
-            updatedAt: Date.now()
-          }, { merge: true }).catch((err) => {
-            console.warn('Cloud push failed:', err);
-            showToast('Cloud sync failed to save', 'indigo');
-          });
-        } catch (err) {
-          console.warn('Cloud push error:', err);
-        }
-      }
-
-      function disconnectCloud(clearSaved = false) {
-        if (typeof cloudUnsubscribe === 'function') {
-          cloudUnsubscribe();
-          cloudUnsubscribe = null;
-        }
-        cloudDb = null;
-        cloudStatus = 'local';
-        if (clearSaved) {
-          try { localStorage.removeItem(CLOUD_CONFIG_KEY); } catch (e) {}
-        }
-        updateSyncUI();
-      }
-
-      function connectCloud(config, roomCode, persist = true) {
-        if (!window.firebase || typeof window.firebase.firestore !== 'function') {
-          throw new Error('Firebase library did not load. Check your internet connection.');
-        }
-        const cleanRoom = sanitizeRoomCode(roomCode);
-        disconnectCloud(false);
-        cloudRoomCode = cleanRoom;
-        cloudStatus = 'connecting';
-        updateSyncUI();
-
-        try {
-          const appName = 'duotrack_' + config.projectId;
-          const existing = window.firebase.apps.find((a) => a.name === appName);
-          const app = existing || window.firebase.initializeApp(config, appName);
-          cloudDb = app.firestore();
-
-          const docRef = cloudDb.collection('duotrack_rooms').doc(cleanRoom);
-          cloudUnsubscribe = docRef.onSnapshot((snapshot) => {
-            cloudStatus = 'connected';
-            updateSyncUI();
-
-            if (snapshot.exists) {
-              const data = snapshot.data();
-              if (data && Array.isArray(data.lectures)) {
-                isApplyingRemote = true;
-                state.lectures = data.lectures;
-                if (Array.isArray(data.activity)) {
-                  state.activity = data.activity;
-                }
-                saveState(false);
-                // Cloud Sync Modal Events
-      const syncModal = document.getElementById('syncModal');
-      const syncModalError = document.getElementById('syncModalError');
-      const roomCodeInput = document.getElementById('roomCodeInput');
-      const firebaseConfigInput = document.getElementById('firebaseConfigInput');
-
-      function openSyncModal() {
-        syncModalError.classList.add('hidden');
-        roomCodeInput.value = cloudRoomCode;
-        syncModal.classList.remove('hidden');
-        syncModal.classList.add('flex');
-        updateSyncUI();
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
-      }
-
-      function closeSyncModal() {
-        syncModal.classList.add('hidden');
-        syncModal.classList.remove('flex');
-      }
-
-      document.getElementById('syncStatusBtn').addEventListener('click', openSyncModal);
-      document.getElementById('closeSyncModalBtn').addEventListener('click', closeSyncModal);
-      document.getElementById('cancelSyncModalBtn').addEventListener('click', closeSyncModal);
-      syncModal.addEventListener('click', (e) => {
-        if (e.target === syncModal) closeSyncModal();
-      });
-
-      document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
-        const code = sanitizeRoomCode(roomCodeInput.value || cloudRoomCode);
-        roomCodeInput.value = code;
-        copyTextSafe(code).then(() => showToast(`Copied room code: ${code}`, 'teal'));
-      });
-
-      document.getElementById('connectCloudBtn').addEventListener('click', () => {
-        syncModalError.classList.add('hidden');
-        try {
-          const config = parseFirebaseConfig(firebaseConfigInput.value);
-          const code = sanitizeRoomCode(roomCodeInput.value);
-          roomCodeInput.value = code;
-          connectCloud(config, code, true);
-          showToast(`Connecting to room ${code}...`, 'emerald');
-        } catch (err) {
-          syncModalError.textContent = err.message || 'Invalid Firebase config.';
-          syncModalError.classList.remove('hidden');
-        }
-      });
-
-      document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
-        disconnectCloud(true);
-        showToast('Disconnected — back in Local Mode');
-      });
-
-      function copyInviteLink(rawCode) {
-        const code = sanitizeRoomCode(rawCode || cloudRoomCode);
-        roomCodeInput.value = code;
-        const link = buildInviteLink(code);
-        try {
-          const url = new URL(window.location.href);
-          url.searchParams.set('room', code);
-          window.history.replaceState({}, '', url.toString());
-        } catch (e) {}
-        copyTextSafe(link).then(() => {
-          if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-            showToast(`Invite link copied for room ${code}!`, 'emerald');
-          } else {
-            showToast(`Room code ${code} ready — host the file to share a live link`, 'indigo');
-          }
-        });
-      }
-
-      document.getElementById('headerInviteBtn').addEventListener('click', () => copyInviteLink(cloudRoomCode));
-      document.getElementById('copyInviteLinkBtn').addEventListener('click', () => copyInviteLink(roomCodeInput.value || cloudRoomCode));
-
-      // Auto-connect on load using ?room=... from URL, saved config, or baked-in DEFAULT_FIREBASE_CONFIG
-      // Safe even on Android content:// URIs where localStorage throws a SecurityError
-      (function initCloudSync() {
-        let savedCloud = null;
-        try {
-          const savedCloudRaw = localStorage.getItem(CLOUD_CONFIG_KEY);
-          savedCloud = savedCloudRaw ? JSON.parse(savedCloudRaw) : null;
-        } catch (err) {
-          // localStorage may be blocked on content:// URIs; fall back to DEFAULT_FIREBASE_CONFIG
-          savedCloud = null;
-        }
-
-        const urlRoom = getRoomFromUrl();
-        const activeConfig = (savedCloud && savedCloud.config && savedCloud.config.apiKey && savedCloud.config.projectId)
-          ? savedCloud.config
-          : DEFAULT_FIREBASE_CONFIG;
-        const activeRoom = urlRoom || (savedCloud && savedCloud.roomCode) || 'STUDY-101';
-
-        cloudRoomCode = sanitizeRoomCode(activeRoom);
-        roomCodeInput.value = cloudRoomCode;
-        firebaseConfigInput.value = JSON.stringify(activeConfig, null, 2);
-
-        try {
-          if (activeConfig && activeConfig.apiKey && activeConfig.projectId) {
-            connectCloud(activeConfig, cloudRoomCode, false);
-          }
-        } catch (err) {
-          console.warn('Auto-connect failed:', err);
-          lastCloudError = (err && err.message) ? err.message : String(err || 'Auto-connect failed');
-          cloudStatus = 'error';
-          updateSyncUI();
-        }
-      })();
-
-      updateSyncUI();
-      renderAll();
-                isApplyingRemote = false;
-              }
-            } else {
-              // First device creates the shared room with current lectures
-              docRef.set({
-                lectures: state.lectures,
-                activity: state.activity,
-                updatedAt: Date.now()
-              }).catch((err) => console.warn('Initial room write error:', err));
-            }
-          }, (err) => {
-            console.error('Firestore listener error:', err);
-            lastCloudError = (err && err.message) ? err.message : String(err || 'Unknown error');
-            cloudStatus = 'error';
-            updateSyncUI();
-            showToast('Cloud sync error — tap status pill for details');
-          });
-
-          if (persist) {
-            try {
-              localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ config, roomCode: cleanRoom }));
-            } catch (e) {}
-          }
-        } catch (err) {
-          cloudStatus = 'error';
-          updateSyncUI();
-          throw err;
-        }
-      }
-
-      function copyTextSafe(text) {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-        }
-        return Promise.resolve(fallbackCopy(text));
-      }
-
-      function fallbackCopy(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        ta.remove();
-      }
-
-      let state = loadState();
-      let lastPoppedKey = null;
 
       function userLabel(user) {
         return user === 'alex' ? 'Alex' : 'Sam';
@@ -771,16 +491,211 @@
           toast.style.transform = 'translateY(8px)';
           toast.style.transition = 'all 0.25s ease';
           setTimeout(() => toast.remove(), 260);
-        }, 2400);
+        }, 2600);
+      }
+
+      function copyTextSafe(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+
+      function copyInviteLink(rawCode) {
+        const code = sanitizeRoomCode(rawCode || cloudRoomCode);
+        const roomInput = document.getElementById('roomCodeInput');
+        if (roomInput) roomInput.value = code;
+        const link = buildInviteLink(code);
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('room', code);
+          if (url.protocol === 'http:' || url.protocol === 'https:') {
+            window.history.replaceState({}, '', url.toString());
+          }
+        } catch (e) {}
+
+        copyTextSafe(link).then(() => {
+          showToast(`Invite link copied for room ${code}!`, 'emerald');
+        });
+
+        // Also offer native mobile share sheet when supported
+        if (navigator.share && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+          navigator.share({
+            title: 'DuoTrack — Shared Lecture Tracker',
+            text: `Join my DuoTrack study room (${code}):`,
+            url: link
+          }).catch(() => {});
+        }
+      }
+
+      function parseFirebaseConfig(rawText) {
+        const text = (rawText || '').trim();
+        if (!text) throw new Error('Please paste your Firebase config first.');
+        try {
+          const obj = JSON.parse(text);
+          if (obj && obj.apiKey && obj.projectId) return obj;
+        } catch (e) {
+          const extracted = {};
+          const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+          keys.forEach((key) => {
+            const re = new RegExp(key + "\\s*[:=]\\s*['\"]([^'\"]+)['\"]");
+            const m = text.match(re);
+            if (m && m[1]) extracted[key] = m[1].trim();
+          });
+          if (extracted.apiKey && extracted.projectId) return extracted;
+        }
+        throw new Error('Could not find valid apiKey and projectId. Paste the full firebaseConfig JSON.');
+      }
+
+      function updateSyncUI() {
+        const dot = document.getElementById('syncStatusDot');
+        const text = document.getElementById('syncStatusText');
+        const btn = document.getElementById('syncStatusBtn');
+        const banner = document.getElementById('syncModalBanner');
+        const disconnectBtn = document.getElementById('disconnectCloudBtn');
+        if (!dot || !text || !btn || !banner || !disconnectBtn) return;
+
+        if (cloudStatus === 'connected') {
+          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot';
+          text.textContent = `Cloud Live · ${cloudRoomCode}`;
+          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+          banner.innerHTML = `<strong>Connected!</strong> Any change in room <code class="bg-emerald-100 px-1 py-0.5 rounded">${escapeHtml(cloudRoomCode)}</code> syncs live across devices.`;
+          disconnectBtn.classList.remove('hidden');
+        } else if (cloudStatus === 'connecting') {
+          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 transition cursor-pointer';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 live-dot';
+          text.textContent = `Connecting · ${cloudRoomCode}...`;
+          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200';
+          banner.textContent = `Connecting to Firestore room ${cloudRoomCode}...`;
+          disconnectBtn.classList.add('hidden');
+        } else if (cloudStatus === 'error') {
+          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+          text.textContent = 'Sync Error · Tap for details';
+          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
+          banner.textContent = lastCloudError ? ('Sync error: ' + lastCloudError) : 'Could not connect to Firestore. Check your config and Firestore rules, then try again.';
+          disconnectBtn.classList.remove('hidden');
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+          text.textContent = 'Local Mode · Connect Cloud Sync';
+          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+          banner.innerHTML = 'Currently in <strong>Local Mode</strong>. Changes sync across tabs in this browser only until you connect Firebase.';
+          disconnectBtn.classList.add('hidden');
+        }
+      }
+
+      function pushStateToCloud() {
+        if (!cloudDb || cloudStatus !== 'connected') return;
+        try {
+          cloudDb.collection('duotrack_rooms').doc(cloudRoomCode).set({
+            lectures: state.lectures,
+            activity: state.activity,
+            updatedAt: Date.now()
+          }, { merge: true }).catch((err) => {
+            console.warn('Cloud push failed:', err);
+            showToast('Cloud sync failed to save');
+          });
+        } catch (err) {
+          console.warn('Cloud push error:', err);
+        }
+      }
+
+      function disconnectCloud(clearSaved = false) {
+        if (typeof cloudUnsubscribe === 'function') {
+          cloudUnsubscribe();
+          cloudUnsubscribe = null;
+        }
+        cloudDb = null;
+        cloudStatus = 'local';
+        if (clearSaved) {
+          try { localStorage.removeItem(CLOUD_CONFIG_KEY); } catch (e) {}
+        }
+        updateSyncUI();
+      }
+
+      function connectCloud(config, roomCode, persist = true) {
+        if (!window.firebase || typeof window.firebase.firestore !== 'function') {
+          throw new Error('Firebase library did not load. Check your internet connection.');
+        }
+        const cleanRoom = sanitizeRoomCode(roomCode);
+        disconnectCloud(false);
+        cloudRoomCode = cleanRoom;
+        cloudStatus = 'connecting';
+        lastCloudError = '';
+        updateSyncUI();
+
+        try {
+          const appName = 'duotrack_' + config.projectId;
+          const existing = window.firebase.apps.find((a) => a.name === appName);
+          const app = existing || window.firebase.initializeApp(config, appName);
+          cloudDb = app.firestore();
+
+          const docRef = cloudDb.collection('duotrack_rooms').doc(cleanRoom);
+          cloudUnsubscribe = docRef.onSnapshot((snapshot) => {
+            cloudStatus = 'connected';
+            updateSyncUI();
+
+            if (snapshot.exists) {
+              const data = snapshot.data();
+              if (data && Array.isArray(data.lectures)) {
+                isApplyingRemote = true;
+                state.lectures = data.lectures;
+                if (Array.isArray(data.activity)) {
+                  state.activity = data.activity;
+                }
+                saveState(false);
+                renderAll();
+                isApplyingRemote = false;
+              }
+            } else {
+              docRef.set({
+                lectures: state.lectures,
+                activity: state.activity,
+                updatedAt: Date.now()
+              }).catch((err) => {
+                console.warn('Initial room write error:', err);
+                lastCloudError = (err && err.message) ? err.message : String(err);
+                cloudStatus = 'error';
+                updateSyncUI();
+              });
+            }
+          }, (err) => {
+            console.error('Firestore listener error:', err);
+            lastCloudError = (err && err.message) ? err.message : String(err || 'Unknown error');
+            cloudStatus = 'error';
+            updateSyncUI();
+            showToast('Cloud sync error — tap status pill for details');
+          });
+
+          if (persist) {
+            try {
+              localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ config, roomCode: cleanRoom }));
+            } catch (e) {}
+          }
+        } catch (err) {
+          lastCloudError = (err && err.message) ? err.message : String(err);
+          cloudStatus = 'error';
+          updateSyncUI();
+          throw err;
+        }
       }
 
       function celebrateBothDone() {
         if (typeof confetti === 'function') {
-          confetti({
-            particleCount: 65,
-            spread: 60,
-            origin: { y: 0.7 }
-          });
+          confetti({ particleCount: 65, spread: 60, origin: { y: 0.7 } });
         }
       }
 
@@ -799,8 +714,8 @@
 
       function renderProgress() {
         const total = state.lectures.length;
-        const alexDone = state.lectures.filter(l => l.completedBy.alex).length;
-        const samDone = state.lectures.filter(l => l.completedBy.sam).length;
+        const alexDone = state.lectures.filter(l => l.completedBy && l.completedBy.alex).length;
+        const samDone = state.lectures.filter(l => l.completedBy && l.completedBy.sam).length;
 
         const alexPct = total === 0 ? 0 : Math.round((alexDone / total) * 100);
         const samPct = total === 0 ? 0 : Math.round((samDone / total) * 100);
@@ -808,7 +723,6 @@
 
         document.getElementById('overallHeading').textContent = `${combinedPct}% Complete`;
         document.getElementById('overallBar').style.width = `${combinedPct}%`;
-
         document.getElementById('alexCount').textContent = `${alexDone}/${total}`;
         document.getElementById('samCount').textContent = `${samDone}/${total}`;
         document.getElementById('alexPct').textContent = `${alexPct}%`;
@@ -821,19 +735,17 @@
         document.querySelectorAll('.filter-btn').forEach(btn => {
           const active = btn.dataset.filter === state.filter;
           btn.className = `filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-            active
-              ? 'bg-slate-900 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+            active ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
           }`;
         });
       }
 
       function getFilteredLectures() {
         if (state.filter === 'both') {
-          return state.lectures.filter(l => l.completedBy.alex && l.completedBy.sam);
+          return state.lectures.filter(l => l.completedBy && l.completedBy.alex && l.completedBy.sam);
         }
         if (state.filter === 'pending') {
-          return state.lectures.filter(l => !(l.completedBy.alex && l.completedBy.sam));
+          return state.lectures.filter(l => !(l.completedBy && l.completedBy.alex && l.completedBy.sam));
         }
         return state.lectures;
       }
@@ -855,8 +767,8 @@
         }
 
         list.innerHTML = filtered.map((lec, idx) => {
-          const alexDone = Boolean(lec.completedBy.alex);
-          const samDone = Boolean(lec.completedBy.sam);
+          const alexDone = Boolean(lec.completedBy && lec.completedBy.alex);
+          const samDone = Boolean(lec.completedBy && lec.completedBy.sam);
           const bothDone = alexDone && samDone;
 
           let badgeHtml = '';
@@ -883,45 +795,20 @@
                   </div>
                   <h4 class="text-base font-semibold ${bothDone ? 'text-slate-600 line-through decoration-emerald-500/70' : 'text-slate-900'} break-words">${escapeHtml(lec.title)}</h4>
                 </div>
-                <button
-                  type="button"
-                  data-action="delete"
-                  data-id="${escapeHtml(lec.id)}"
-                  aria-label="Delete lecture"
-                  class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
-                >
+                <button type="button" data-action="delete" data-id="${escapeHtml(lec.id)}" aria-label="Delete lecture" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
-
-              <!-- Two-Person Interactive Check-offs -->
               <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  data-action="toggle"
-                  data-user="alex"
-                  data-id="${escapeHtml(lec.id)}"
-                  class="${alexPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${
-                    alexDone
-                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60'
-                  }"
-                >
+                <button type="button" data-action="toggle" data-user="alex" data-id="${escapeHtml(lec.id)}" class="${alexPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${
+                  alexDone ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60'
+                }">
                   <i data-lucide="${alexDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
                   Alex ${alexDone ? 'done' : 'mark done'}
                 </button>
-
-                <button
-                  type="button"
-                  data-action="toggle"
-                  data-user="sam"
-                  data-id="${escapeHtml(lec.id)}"
-                  class="${samPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${
-                    samDone
-                      ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-300 hover:bg-teal-50/60'
-                  }"
-                >
+                <button type="button" data-action="toggle" data-user="sam" data-id="${escapeHtml(lec.id)}" class="${samPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${
+                  samDone ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-300 hover:bg-teal-50/60'
+                }">
                   <i data-lucide="${samDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
                   Sam ${samDone ? 'done' : 'mark done'}
                 </button>
@@ -945,13 +832,9 @@
           const badgeClass = isAlex ? 'bg-indigo-100 text-indigo-700' : 'bg-teal-100 text-teal-700';
           return `
             <div class="feed-enter flex items-start gap-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span class="w-6 h-6 rounded-full ${badgeClass} text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                ${isAlex ? 'A' : 'S'}
-              </span>
+              <span class="w-6 h-6 rounded-full ${badgeClass} text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${isAlex ? 'A' : 'S'}</span>
               <div class="min-w-0 flex-1">
-                <p class="text-xs text-slate-700 leading-snug">
-                  <strong class="text-slate-900">${userLabel(item.user)}</strong> ${escapeHtml(item.text)}
-                </p>
+                <p class="text-xs text-slate-700 leading-snug"><strong class="text-slate-900">${userLabel(item.user)}</strong> ${escapeHtml(item.text)}</p>
                 <span class="text-[10px] text-slate-400">${escapeHtml(item.time)}</span>
               </div>
             </div>
@@ -970,7 +853,7 @@
         }
       }
 
-      // Event Listeners
+      // Main UI Event Listeners
       document.getElementById('switchAlex').addEventListener('click', () => {
         state.activeUser = 'alex';
         saveState(false);
@@ -993,15 +876,13 @@
         const title = titleInput.value.trim();
         if (!course || !title) return;
 
-        const newLecture = {
+        state.lectures.unshift({
           id: 'lec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           course,
           title,
           completedBy: { alex: false, sam: false },
           createdAt: Date.now()
-        };
-
-        state.lectures.unshift(newLecture);
+        });
         addActivity(state.activeUser, `added "${title}" (${course})`);
         courseInput.value = '';
         titleInput.value = '';
@@ -1028,17 +909,16 @@
 
         if (action === 'toggle') {
           const user = btn.dataset.user === 'sam' ? 'sam' : 'alex';
+          if (!lecture.completedBy) lecture.completedBy = { alex: false, sam: false };
           const prevBoth = lecture.completedBy.alex && lecture.completedBy.sam;
           const nextVal = !lecture.completedBy[user];
           lecture.completedBy[user] = nextVal;
           lastPoppedKey = `${id}:${user}`;
-
           addActivity(user, `${nextVal ? 'completed' : 'unchecked'} "${lecture.title}"`);
           saveState(true);
           renderAll();
 
-          const nowBoth = lecture.completedBy.alex && lecture.completedBy.sam;
-          if (!prevBoth && nowBoth) {
+          if (!prevBoth && lecture.completedBy.alex && lecture.completedBy.sam) {
             celebrateBothDone();
             showToast(`Both Alex & Sam finished "${lecture.title}"!`, 'emerald');
           }
@@ -1057,7 +937,64 @@
         renderFeed();
       });
 
-      // Listen for updates from other tabs in the same browser
+      // Cloud Sync Modal Event Listeners
+      const syncModal = document.getElementById('syncModal');
+      const syncModalError = document.getElementById('syncModalError');
+      const roomCodeInput = document.getElementById('roomCodeInput');
+      const firebaseConfigInput = document.getElementById('firebaseConfigInput');
+
+      function openSyncModal() {
+        syncModalError.classList.add('hidden');
+        roomCodeInput.value = cloudRoomCode;
+        syncModal.classList.remove('hidden');
+        syncModal.classList.add('flex');
+        updateSyncUI();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function closeSyncModal() {
+        syncModal.classList.add('hidden');
+        syncModal.classList.remove('flex');
+      }
+
+      document.getElementById('syncStatusBtn').addEventListener('click', openSyncModal);
+      document.getElementById('closeSyncModalBtn').addEventListener('click', closeSyncModal);
+      document.getElementById('cancelSyncModalBtn').addEventListener('click', closeSyncModal);
+      syncModal.addEventListener('click', (e) => {
+        if (e.target === syncModal) closeSyncModal();
+      });
+
+      document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
+        const code = sanitizeRoomCode(roomCodeInput.value || cloudRoomCode);
+        roomCodeInput.value = code;
+        copyTextSafe(code).then(() => showToast(`Copied room code: ${code}`, 'teal'));
+      });
+
+      document.getElementById('headerInviteBtn').addEventListener('click', () => copyInviteLink(cloudRoomCode));
+      document.getElementById('copyInviteLinkBtn').addEventListener('click', () => copyInviteLink(roomCodeInput.value || cloudRoomCode));
+
+      document.getElementById('connectCloudBtn').addEventListener('click', () => {
+        syncModalError.classList.add('hidden');
+        try {
+          const config = parseFirebaseConfig(firebaseConfigInput.value);
+          const code = sanitizeRoomCode(roomCodeInput.value);
+          roomCodeInput.value = code;
+          connectCloud(config, code, true);
+          showToast(`Connecting to room ${code}...`, 'emerald');
+        } catch (err) {
+          syncModalError.textContent = err.message || 'Invalid Firebase config.';
+          syncModalError.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
+        disconnectCloud(true);
+        showToast('Disconnected — back in Local Mode');
+      });
+
+      // Same-browser tab sync
       if (channel) {
         channel.onmessage = (event) => {
           if (event.data && event.data.type === 'SYNC_STATE' && event.data.state) {
@@ -1082,13 +1019,43 @@
             state.activeUser = currentUser;
             state.filter = currentFilter;
             renderAll();
-          } catch (err) {
-            // Ignore malformed storage updates
-          }
+          } catch (err) {}
         }
       });
 
+      // Initial render + automatic Cloud Sync connection
       renderAll();
+
+      (function initCloudSync() {
+        let savedCloud = null;
+        try {
+          const savedCloudRaw = localStorage.getItem(CLOUD_CONFIG_KEY);
+          savedCloud = savedCloudRaw ? JSON.parse(savedCloudRaw) : null;
+        } catch (err) {
+          savedCloud = null;
+        }
+
+        const urlRoom = getRoomFromUrl();
+        const activeConfig = (savedCloud && savedCloud.config && savedCloud.config.apiKey && savedCloud.config.projectId)
+          ? savedCloud.config
+          : DEFAULT_FIREBASE_CONFIG;
+        const activeRoom = urlRoom || (savedCloud && savedCloud.roomCode) || 'STUDY-101';
+
+        cloudRoomCode = sanitizeRoomCode(activeRoom);
+        roomCodeInput.value = cloudRoomCode;
+        firebaseConfigInput.value = JSON.stringify(activeConfig, null, 2);
+
+        try {
+          if (activeConfig && activeConfig.apiKey && activeConfig.projectId) {
+            connectCloud(activeConfig, cloudRoomCode, false);
+          }
+        } catch (err) {
+          console.warn('Auto-connect failed:', err);
+          lastCloudError = (err && err.message) ? err.message : String(err || 'Auto-connect failed');
+          cloudStatus = 'error';
+          updateSyncUI();
+        }
+      })();
     })();
   </script>
 </body>
