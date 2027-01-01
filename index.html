@@ -171,7 +171,7 @@
               <span id="adminToggleText">حساب هاجر</span>
             </button>
           </div>
-          <p class="text-sm font-semibold text-slate-500">ذاكروا سوا ، وخلّصوا سوا · <span class="text-xs font-bold text-violet-600">v2.29</span></p>
+          <p class="text-sm font-semibold text-slate-500">ذاكروا سوا ، وخلّصوا سوا · <span class="text-xs font-bold text-violet-600">v2.30</span></p>
         </div>
       </div>
 
@@ -277,6 +277,9 @@
         </div>
         <div id="todayReviewList" class="space-y-2"></div>
       </div>
+
+      <!-- Compact Read-Only Overview: خطة محمد & خطة هاجر -->
+      <div class="pt-3.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3" id="partnersPlanOverview"></div>
     </section>
 
     <!-- Section Tabs: Lectures / Shared Quiz -->
@@ -662,6 +665,7 @@ Answer: B"
                 questions: Array.isArray(parsed.questions) ? parsed.questions : JSON.parse(JSON.stringify(defaultState.questions)),
                 todayPlanBy: (parsed.todayPlanBy && typeof parsed.todayPlanBy === 'object') ? parsed.todayPlanBy : null,
                 todayReviewBy: (parsed.todayReviewBy && typeof parsed.todayReviewBy === 'object') ? parsed.todayReviewBy : null,
+                todayReviewDoneBy: (parsed.todayReviewDoneBy && typeof parsed.todayReviewDoneBy === 'object') ? parsed.todayReviewDoneBy : null,
                 todayPlanDateBy: (parsed.todayPlanDateBy && typeof parsed.todayPlanDateBy === 'object') ? parsed.todayPlanDateBy : null,
                 todayPlan: Array.isArray(parsed.todayPlan) ? parsed.todayPlan : [],
                 todayReviewPlan: Array.isArray(parsed.todayReviewPlan) ? parsed.todayReviewPlan : [],
@@ -820,6 +824,7 @@ Answer: B"
             questions: state.questions || [],
             todayPlanBy: (ensurePerUserPlans(), state.todayPlanBy),
             todayReviewBy: state.todayReviewBy,
+            todayReviewDoneBy: state.todayReviewDoneBy,
             todayPlanDateBy: state.todayPlanDateBy,
             activity: state.activity,
             updatedAt: Date.now()
@@ -865,6 +870,7 @@ Answer: B"
                 if (data.todayPlanBy && typeof data.todayPlanBy === 'object') state.todayPlanBy = data.todayPlanBy;
                 else if (Array.isArray(data.todayPlan)) state.todayPlan = data.todayPlan;
                 if (data.todayReviewBy && typeof data.todayReviewBy === 'object') state.todayReviewBy = data.todayReviewBy;
+                if (data.todayReviewDoneBy && typeof data.todayReviewDoneBy === 'object') state.todayReviewDoneBy = data.todayReviewDoneBy;
                 else if (Array.isArray(data.todayReviewPlan)) state.todayReviewPlan = data.todayReviewPlan;
                 if (data.todayPlanDateBy && typeof data.todayPlanDateBy === 'object') state.todayPlanDateBy = data.todayPlanDateBy;
                 else if (typeof data.todayPlanDate === 'string') state.todayPlanDate = data.todayPlanDate;
@@ -967,7 +973,7 @@ Answer: B"
               <div class="space-y-1">
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <span class="font-semibold text-violet-100 truncate">${escapeHtml(c.name)}</span>
-                  <span class="font-bold text-white tabular-nums shrink-0">${done}/${total}${rev > 0 ? ` <span class="text-amber-300 font-semibold">(${rev} rev)</span>` : ''}</span>
+                  <span class="font-bold text-white tabular-nums shrink-0">${done}/${total}</span>
                 </div>
                 <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
                   <div class="h-full ${barClass} rounded-full progress-fill" style="width: ${pct}%"></div>
@@ -1162,9 +1168,7 @@ Answer: B"
 
         list.innerHTML = filtered.map((lec, idx) => {
           const myDone = isLecDone(lec, me);
-          const myRev = isLecReview(lec, me);
           const otherDone = isLecDone(lec, other);
-          const otherRev = isLecReview(lec, other);
           const bothDone = myDone && otherDone;
           const inPlan = getMyPlanIds().includes(lec.id);
 
@@ -1176,33 +1180,26 @@ Answer: B"
           } else {
             topBadges.push(`<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">لسه مبدأتش</span>`);
           }
-          if (myRev) {
-            topBadges.push(`<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="rotate-ccw" class="w-3 h-3"></i>في المراجعة</span>`);
-          }
           if (inPlan) {
-            topBadges.push(`<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">خطة النهارده</span>`);
+            topBadges.push(`<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">خطة اليوم</span>`);
           }
 
-          let otherBadgeText = otherDone ? (otherRev ? `${otherName}: خلصتها + مراجعة` : `${otherName}: خلصتها`) : (otherRev ? `${otherName}: مراجعة` : `${otherName}: لسه`);
-          let otherBadgeCls = otherDone ? 'bg-teal-50 text-teal-700 border-teal-200' : (otherRev ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-50 text-slate-400 border-slate-200');
-          let otherBadgeIcon = otherDone ? 'check-circle-2' : (otherRev ? 'rotate-ccw' : 'clock');
+          let otherBadgeText = otherDone ? `${otherName}: خلصتها` : `${otherName}: لسه`;
+          let otherBadgeCls = otherDone ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-slate-50 text-slate-400 border-slate-200';
+          let otherBadgeIcon = otherDone ? 'check-circle-2' : 'clock';
           let otherBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border ${otherBadgeCls}"><i data-lucide="${otherBadgeIcon}" class="w-3.5 h-3.5"></i>${otherBadgeText}</span>`;
 
           const popCls = lastPoppedKey === `${lec.id}:${me}` ? 'pop-check' : '';
-          const revBtnCls = myRev
-            ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-            : (myDone ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-300 hover:bg-amber-50');
-          const revBtnText = myRev ? 'تمت المراجعة ✓' : (myDone ? 'إضافة للمراجعة بعد المذاكرة' : 'إضافة للمراجعة');
 
           return `
-            <article class="card-enter bg-white rounded-3xl border ${bothDone ? 'border-emerald-200 bg-emerald-50/20' : myRev ? 'border-amber-200' : 'border-slate-200'} p-4 sm:p-5 shadow-sm transition-colors duration-300" style="animation-delay: ${Math.min(idx * 40, 200)}ms">
+            <article class="card-enter bg-white rounded-3xl border ${bothDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} p-4 sm:p-5 shadow-sm transition-colors duration-300" style="animation-delay: ${Math.min(idx * 40, 200)}ms">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
                     <span class="text-[11px] font-semibold uppercase tracking-wide text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md">${escapeHtml(lec.course)}</span>
                     ${topBadges.join('')}
                   </div>
-                  <h4 class="text-base font-semibold ${bothDone && !myRev ? 'text-slate-600 line-through decoration-emerald-500/70' : 'text-slate-900'} break-words">${escapeHtml(lec.title)}</h4>
+                  <h4 class="text-base font-semibold ${bothDone ? 'text-slate-600 line-through decoration-emerald-500/70' : 'text-slate-900'} break-words">${escapeHtml(lec.title)}</h4>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button type="button" data-action="toggle-plan" data-id="${escapeHtml(lec.id)}" title="${inPlan ? 'إزالة من خطة النهارده' : 'إضافة لخطة النهارده'}" class="p-2 rounded-xl transition cursor-pointer ${inPlan ? 'text-sky-700 bg-sky-50 hover:bg-sky-100' : 'text-slate-400 hover:text-sky-700 hover:bg-sky-50'}"><i data-lucide="${inPlan ? 'calendar-check' : 'calendar-plus'}" class="w-4 h-4"></i></button>
@@ -1667,6 +1664,11 @@ Answer: B"
         }
         if (!Array.isArray(state.todayReviewBy.alex)) state.todayReviewBy.alex = [];
         if (!Array.isArray(state.todayReviewBy.sam)) state.todayReviewBy.sam = [];
+        if (!state.todayReviewDoneBy || typeof state.todayReviewDoneBy !== 'object') {
+          state.todayReviewDoneBy = { alex: [], sam: [] };
+        }
+        if (!Array.isArray(state.todayReviewDoneBy.alex)) state.todayReviewDoneBy.alex = [];
+        if (!Array.isArray(state.todayReviewDoneBy.sam)) state.todayReviewDoneBy.sam = [];
         if (!state.todayPlanDateBy || typeof state.todayPlanDateBy !== 'object') {
           const legacyD = typeof state.todayPlanDate === 'string' ? state.todayPlanDate : '';
           state.todayPlanDateBy = { alex: legacyD, sam: legacyD };
@@ -1679,6 +1681,8 @@ Answer: B"
       function setMyPlanIds(arr) { ensurePerUserPlans(); state.todayPlanBy[state.activeUser] = arr; }
       function getMyReviewIds() { ensurePerUserPlans(); return state.todayReviewBy[state.activeUser]; }
       function setMyReviewIds(arr) { ensurePerUserPlans(); state.todayReviewBy[state.activeUser] = arr; }
+      function getMyReviewDoneIds() { ensurePerUserPlans(); return state.todayReviewDoneBy[state.activeUser]; }
+      function setMyReviewDoneIds(arr) { ensurePerUserPlans(); state.todayReviewDoneBy[state.activeUser] = arr; }
       function getMyPlanDate() { ensurePerUserPlans(); return state.todayPlanDateBy[state.activeUser]; }
       function setMyPlanDate(val) { ensurePerUserPlans(); state.todayPlanDateBy[state.activeUser] = val; }
 
@@ -1805,7 +1809,8 @@ Answer: B"
         const myRevIds = getMyReviewIds();
         const meNow = state.activeUser;
         const revLecs = myRevIds.map(id => state.lectures.find(l => l.id === id)).filter(Boolean);
-        const myRevDone = revLecs.filter(l => isLecReview(l, meNow)).length;
+        const myRevDoneIds = getMyReviewDoneIds();
+        const myRevDone = revLecs.filter(l => myRevDoneIds.includes(l.id)).length;
         if (revStats) {
           revStats.textContent = revLecs.length === 0 ? 'فاضية' : `${myRevDone}/${revLecs.length} اتراجعت`;
         }
@@ -1841,8 +1846,8 @@ Answer: B"
         const otherName = userLabel(other);
 
         revList.innerHTML = revLecs.map(lec => {
-          const myRev = isLecReview(lec, me);
-          const otherRev = isLecReview(lec, other);
+          const myRev = state.todayReviewDoneBy[me].includes(lec.id);
+          const otherRev = state.todayReviewDoneBy[other].includes(lec.id);
           const theme = getCourseTheme(lec.course);
           return `
             <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border ${myRev ? 'bg-amber-50 border-amber-300' : 'bg-white border-amber-200/70'}">
@@ -1866,11 +1871,72 @@ Answer: B"
         }).join('');
       }
 
+      function renderPartnersPlanOverview() {
+        const el = document.getElementById('partnersPlanOverview');
+        if (!el) return;
+        ensurePerUserPlans();
+
+        const renderMiniBox = (who, label, accentCls, dotCls) => {
+          const studyIds = (state.todayPlanBy[who] || []).filter(id => state.lectures.some(l => l.id === id));
+          const revIds = (state.todayReviewBy[who] || []).filter(id => state.lectures.some(l => l.id === id));
+          const studyLecs = studyIds.map(id => state.lectures.find(l => l.id === id)).filter(Boolean);
+          const revLecs = revIds.map(id => state.lectures.find(l => l.id === id)).filter(Boolean);
+          const rawDate = state.todayPlanDateBy[who] || '';
+          let dateLabel = '';
+          if (rawDate) {
+            try {
+              const pd = new Date(rawDate + 'T12:00:00');
+              if (!isNaN(pd)) dateLabel = pd.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+            } catch (e) {}
+          }
+
+          const studyHtml = studyLecs.length === 0
+            ? '<p class="text-[11px] text-slate-400">مفيش محاضرات</p>'
+            : `<ul class="space-y-1">${studyLecs.map(l => {
+                const t = getCourseTheme(l.course);
+                const done = isLecDone(l, who);
+                return `<li class="flex items-center gap-1.5 text-[11px] ${done ? 'text-emerald-700 line-through' : 'text-slate-700'}"><span class="w-1.5 h-1.5 rounded-full ${done ? 'bg-emerald-500' : t.dot} shrink-0"></span><span class="truncate" dir="ltr">${escapeHtml(l.title)}</span></li>`;
+              }).join('')}</ul>`;
+
+          const revHtml = revLecs.length === 0
+            ? '<p class="text-[11px] text-slate-400">مفيش مراجعة</p>'
+            : `<ul class="space-y-1">${revLecs.map(l => {
+                const rDone = (state.todayReviewDoneBy[who] || []).includes(l.id);
+                return `<li class="flex items-center gap-1.5 text-[11px] ${rDone ? 'text-amber-800 line-through' : 'text-slate-700'}"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span><span class="truncate" dir="ltr">${escapeHtml(l.title)}</span></li>`;
+              }).join('')}</ul>`;
+
+          return `
+            <div class="rounded-2xl border p-3 space-y-2 ${accentCls}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                  <span class="w-2 h-2 rounded-full ${dotCls}"></span>
+                  خطة ${label}
+                </span>
+                ${dateLabel ? `<span class="text-[10px] font-bold text-slate-500 bg-white/80 px-2 py-0.5 rounded-full">${escapeHtml(dateLabel)}</span>` : ''}
+              </div>
+              <div class="space-y-1">
+                <p class="text-[10px] font-bold text-slate-500">مذاكرة:</p>
+                ${studyHtml}
+              </div>
+              <div class="space-y-1 pt-1.5 border-t border-slate-200/60">
+                <p class="text-[10px] font-bold text-amber-700">مراجعة:</p>
+                ${revHtml}
+              </div>
+            </div>
+          `;
+        };
+
+        el.innerHTML =
+          renderMiniBox('alex', 'محمد', 'bg-indigo-50/50 border-indigo-200/80', 'bg-indigo-600') +
+          renderMiniBox('sam', 'هاجر', 'bg-teal-50/50 border-teal-200/80', 'bg-teal-600');
+      }
+
       function renderAll() {
         applyPinkMode();
         renderExamCountdown();
         renderTodayPlan();
         renderTodayReview();
+        renderPartnersPlanOverview();
         renderSwitcher();
         renderProgress();
         renderFilters();
@@ -1905,10 +1971,9 @@ Answer: B"
         const doneBtn = e.target.closest('button[data-rev-done]');
         if (doneBtn) {
           const id = doneBtn.dataset.revDone;
-          const lec = state.lectures.find(l => l.id === id);
-          if (!lec) return;
-          const me = state.activeUser;
-          setLecReview(lec, me, !isLecReview(lec, me));
+          const arr = getMyReviewDoneIds();
+          if (arr.includes(id)) setMyReviewDoneIds(arr.filter(x => x !== id));
+          else arr.push(id);
           saveState(true); renderAll();
           return;
         }
@@ -1936,6 +2001,7 @@ Answer: B"
       document.getElementById('clearTodayPlanBtn').addEventListener('click', () => {
         setMyPlanIds([]);
         setMyReviewIds([]);
+        setMyReviewDoneIds([]);
         saveState(true); renderAll();
         showToast('تم مسح خطة النهارده');
       });
