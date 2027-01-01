@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuoTrack — Real-Time Lecture Tracker (Live Cloud Sync)</title>
+  <title>DuoTrack — Real-Time Lecture Tracker (v2.17)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -50,17 +50,8 @@
       animation: popCheck 0.28s ease-out;
     }
 
-    @keyframes shimmerBar {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
     .progress-fill {
       transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      background-size: 200% 100%;
-    }
-    .progress-shimmer {
-      background-image: linear-gradient(90deg, #4f46e5 0%, #6366f1 35%, #818cf8 50%, #6366f1 65%, #4f46e5 100%);
-      animation: shimmerBar 3.2s linear infinite;
     }
 
     .toast-enter {
@@ -75,7 +66,7 @@
     <!-- Header -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-violet-600 text-white flex items-center justify-center shadow-sm shadow-violet-200 shrink-0">
           <i data-lucide="graduation-cap" class="w-6 h-6"></i>
         </div>
         <div>
@@ -85,12 +76,16 @@
               <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               <span id="syncStatusText">Local Mode · Connect Cloud Sync</span>
             </button>
-            <button id="headerInviteBtn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
+            <button id="headerInviteBtn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition cursor-pointer">
               <i data-lucide="link" class="w-3 h-3"></i>
               Copy Invite Link
             </button>
+            <button id="adminToggleBtn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition cursor-pointer">
+              <i id="adminToggleIcon" data-lucide="lock" class="w-3 h-3"></i>
+              <span id="adminToggleText">Guest View</span>
+            </button>
           </div>
-          <p class="text-sm text-slate-500">Shared lecture tracker for two study partners · <span class="text-xs font-medium text-indigo-600">v2.2 Live-Fixed</span></p>
+          <p class="text-sm text-slate-500">Shared lecture tracker for two study partners · <span class="text-xs font-semibold text-violet-600">v2.17</span></p>
         </div>
       </div>
 
@@ -98,79 +93,96 @@
       <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm self-start sm:self-auto" role="group" aria-label="Switch active user">
         <span class="text-xs font-medium text-slate-400 pl-2 pr-1">Viewing as:</span>
         <button id="switchAlex" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer">
-          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center">A</span>
-          Alex
+          <span class="w-5 h-5 rounded-full bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center">م</span>
+          محمد
         </button>
         <button id="switchSam" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer">
-          <span class="w-5 h-5 rounded-full bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center">S</span>
-          Sam
+          <span class="w-5 h-5 rounded-full bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center">هـ</span>
+          هاجر
         </button>
       </div>
     </header>
 
-    <!-- Progress Dashboard -->
-    <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">Shared Progress</p>
-          <h2 id="overallHeading" class="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">0% Complete</h2>
-        </div>
-        <div class="flex items-center gap-4 text-sm">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
-            <span class="text-slate-600">Alex: <strong id="alexCount" class="text-slate-900 tabular-nums">0/0</strong></span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-            <span class="text-slate-600">Sam: <strong id="samCount" class="text-slate-900 tabular-nums">0/0</strong></span>
-          </div>
-        </div>
-      </div>
+    <!-- Dark Indigo Shared Progress Hero Card (Figma color theme!) -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#231542] via-[#1c1235] to-[#2c1a52] text-white p-5 sm:p-6 shadow-lg shadow-violet-950/15 mb-6">
+      <!-- Subtle concentric rings on the right -->
+      <div class="pointer-events-none absolute -right-16 top-1/2 -translate-y-1/2 w-64 h-64 rounded-full border border-violet-400/20"></div>
+      <div class="pointer-events-none absolute -right-6 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full border border-violet-400/25"></div>
+      <div class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-violet-300/25"></div>
 
-      <!-- Animated Combined Bar -->
-      <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden mb-3">
-        <div id="overallBar" class="h-full rounded-full progress-fill progress-shimmer" style="width: 0%;"></div>
-      </div>
-
-      <!-- Individual mini bars -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-        <div class="bg-slate-50 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
-          <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">A</span>
-          <div class="flex-1 min-w-0">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-medium text-slate-700">Alex's progress</span>
-              <span id="alexPct" class="font-semibold text-indigo-700 tabular-nums">0%</span>
+      <div class="relative z-10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-violet-300 mb-1">Shared Progress</p>
+            <h2 id="overallHeading" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">0% Complete</h2>
+          </div>
+          <div class="flex items-center gap-4 text-sm">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>
+              <span class="text-violet-100/90">محمد: <strong id="alexCount" class="text-white tabular-nums">0/0</strong></span>
             </div>
-            <div class="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden">
-              <div id="alexBar" class="h-full bg-indigo-600 rounded-full progress-fill" style="width: 0%;"></div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
+              <span class="text-violet-100/90">هاجر: <strong id="samCount" class="text-white tabular-nums">0/0</strong></span>
             </div>
           </div>
         </div>
-        <div class="bg-slate-50 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
-          <span class="w-7 h-7 rounded-full bg-teal-100 text-teal-700 text-xs font-bold flex items-center justify-center shrink-0">S</span>
-          <div class="flex-1 min-w-0">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-medium text-slate-700">Sam's progress</span>
-              <span id="samPct" class="font-semibold text-teal-700 tabular-nums">0%</span>
+
+        <!-- Animated Combined Bar -->
+        <div class="w-full h-3.5 bg-white/15 rounded-full overflow-hidden mb-4">
+          <div id="overallBar" class="h-full rounded-full progress-fill bg-gradient-to-r from-violet-400 to-fuchsia-400" style="width: 0%;"></div>
+        </div>
+
+        <!-- Individual mini bars inside the dark card -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-violet-500/30 text-violet-100 border border-violet-300/30 text-xs font-bold flex items-center justify-center shrink-0">A</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-violet-100">تقدّم محمد</span>
+                <span id="alexPct" class="font-semibold text-violet-200 tabular-nums">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                <div id="alexBar" class="h-full bg-violet-400 rounded-full progress-fill" style="width: 0%;"></div>
+              </div>
             </div>
-            <div class="w-full h-1.5 bg-teal-100 rounded-full overflow-hidden">
-              <div id="samBar" class="h-full bg-teal-600 rounded-full progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-teal-500/30 text-teal-100 border border-teal-300/30 text-xs font-bold flex items-center justify-center shrink-0">S</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-violet-100">تقدّم هاجر</span>
+                <span id="samPct" class="font-semibold text-teal-200 tabular-nums">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                <div id="samBar" class="h-full bg-teal-400 rounded-full progress-fill" style="width: 0%;"></div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Main Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Section Tabs: Lectures / Shared Quiz -->
+    <div class="flex items-center gap-2 mb-5 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm w-fit">
+      <button id="tabLecturesBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-violet-600 text-white shadow-xs">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        Lectures
+      </button>
+      <button id="tabQuizBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+        <i data-lucide="help-circle" class="w-4 h-4"></i>
+        Shared Quiz
+        <span id="quizCountBadge" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-700 tabular-nums">0</span>
+      </button>
+    </div>
 
-      <!-- Left: Add Form + Lecture List -->
-      <div class="lg:col-span-2 space-y-5">
+    <!-- Main Layout: Lectures Tab -->
+    <div id="lecturesTab" class="space-y-5">
 
         <!-- Add Lecture Card -->
-        <form id="addLectureForm" class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <form id="addLectureForm" class="hidden bg-[#F5F5F5] rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
           <div class="flex items-center gap-2 mb-3">
-            <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i>
+            <i data-lucide="plus-circle" class="w-4 h-4 text-violet-600"></i>
             <h3 class="text-sm font-semibold text-slate-900">Add a New Lecture</h3>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -179,7 +191,7 @@
               type="text"
               placeholder="Course (e.g. Biology 101)"
               maxlength="40"
-              class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition"
+              class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-sm transition"
               required
             />
             <input
@@ -187,12 +199,12 @@
               type="text"
               placeholder="Lecture title (e.g. Cell Division)"
               maxlength="80"
-              class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition"
+              class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-sm transition"
               required
             />
             <button
               type="submit"
-              class="sm:col-span-3 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+              class="sm:col-span-3 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
             >
               <i data-lucide="plus" class="w-4 h-4"></i>
               Add
@@ -200,8 +212,23 @@
           </div>
         </form>
 
-        <!-- Filter Pills -->
-        <div class="flex items-center justify-between flex-wrap gap-2">
+        <!-- Course Drill-Down Header (shown when inside a course card) -->
+        <div id="courseDetailHeader" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="backToCoursesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              All Courses
+            </button>
+            <div class="min-w-0">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-600">Course</p>
+              <h3 id="selectedCourseHeading" class="text-lg font-extrabold text-slate-900 truncate">Course Name</h3>
+            </div>
+          </div>
+          <span id="selectedCourseStats" class="text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shrink-0">0/0 done</span>
+        </div>
+
+        <!-- Filter Pills (shown when inside a course card) -->
+        <div id="lectureFilterBar" class="hidden flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Filter lectures">
             <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">All</button>
             <button type="button" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">In Progress</button>
@@ -210,31 +237,93 @@
           <span id="lectureCountLabel" class="text-xs font-medium text-slate-500">0 lectures</span>
         </div>
 
-        <!-- Lectures List -->
-        <div id="lecturesList" class="space-y-3"></div>
+        <!-- Course Cards Grid (top-level view) -->
+        <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+        <!-- Lectures List (shown inside a selected course) -->
+        <div id="lecturesList" class="hidden space-y-3"></div>
       </div>
 
-      <!-- Right: Real-Time Activity Feed -->
-      <aside class="space-y-4">
-        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm lg:sticky lg:top-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2">
-              <i data-lucide="activity" class="w-4 h-4 text-emerald-600"></i>
-              <h3 class="text-sm font-semibold text-slate-900">Live Activity Feed</h3>
-            </div>
-            <button id="clearFeedBtn" type="button" class="text-xs font-medium text-slate-400 hover:text-slate-600 transition cursor-pointer">Clear</button>
+    <!-- Main Layout: Shared Quiz Tab -->
+    <div id="quizTab" class="hidden space-y-5">
+
+      <!-- Score Summary Strip -->
+      <section class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-violet-600 mb-0.5">Live Quiz Score</p>
+          <h3 id="quizSummaryHeading" class="text-lg font-bold text-slate-900 tabular-nums">0 questions ready</h3>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-xs font-bold text-violet-700 tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-violet-600"></span>
+            محمد: <span id="quizScoreAlex">0/0</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-xs font-bold text-teal-700 tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            هاجر: <span id="quizScoreSam">0/0</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Quick Bulk Paste from Gemini / NotebookLM (Admin only) -->
+      <section id="bulkPasteCard" class="hidden bg-[#F5F5F5] rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="clipboard-paste" class="w-4 h-4 text-violet-600"></i>
+            <h3 class="text-sm font-semibold text-slate-900">Quick Paste from Gemini / NotebookLM</h3>
           </div>
+          <button id="copyQuizPromptBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-violet-200 hover:bg-violet-50 text-[11px] font-semibold text-violet-700 transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-3 h-3"></i>
+            Copy Prompt
+          </button>
+        </div>
+        <div>
+          <input id="bulkTopicInput" type="text" placeholder="Topic for batch (e.g. Epidemiology)" maxlength="40" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-violet-500 outline-none text-sm" />
+        </div>
+        <textarea
+          id="bulkPasteInput"
+          rows="5"
+          placeholder="1. What is the normal adult body temperature?
+A) 35.0°C
+B) 37.0°C
+C) 39.0°C
+D) 40.0°C
+Answer: B"
+          class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-xs leading-relaxed font-mono transition"
+        ></textarea>
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span id="bulkPasteStatus" class="text-xs font-medium text-slate-500"></span>
+          <button id="importBulkBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            Import Questions
+          </button>
+        </div>
+      </section>
 
-          <div id="activityFeed" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
-
-          <div class="mt-4 pt-4 border-t border-slate-100">
-            <p class="text-xs text-slate-500 leading-relaxed">
-              <strong class="text-slate-700">Live sync:</strong> Click the status pill at the top to connect Firebase Firestore and sync changes live between two separate devices using a shared room code.
-            </p>
+      <!-- Topic Drill-Down Header (shown when inside a topic card) -->
+      <div id="topicDetailHeader" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="backToTopicsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            All Topics
+          </button>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-600">Quiz Topic</p>
+            <h3 id="selectedTopicHeading" class="text-lg font-extrabold text-slate-900 truncate">Topic Name</h3>
           </div>
         </div>
-      </aside>
+        <span id="selectedTopicStats" class="text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shrink-0">0 questions</span>
+      </div>
+
+      <!-- Quiz Topic Cards Grid (top-level view) -->
+      <div id="topicsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <!-- Questions List (shown inside a selected topic) -->
+      <div id="questionsList" class="hidden space-y-3"></div>
     </div>
+
+
+
   </div>
 
   <!-- Cloud Sync Setup Modal -->
@@ -242,7 +331,7 @@
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto card-enter" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
       <div class="flex items-start justify-between gap-3 mb-4">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
             <i data-lucide="cloud" class="w-5 h-5"></i>
           </div>
           <div>
@@ -256,25 +345,19 @@
       </div>
 
       <div id="syncModalBanner" class="mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-        Currently in <strong>Local Mode</strong>. Changes sync across tabs in this browser only until you connect Firebase.
+        Connecting to Firebase...
       </div>
 
       <div class="space-y-4">
         <div>
           <label for="roomCodeInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Shared Room Code</label>
           <div class="flex gap-2">
-            <input
-              id="roomCodeInput"
-              type="text"
-              placeholder="e.g. STUDY-2026"
-              maxlength="32"
-              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-mono uppercase transition"
-            />
+            <input id="roomCodeInput" type="text" placeholder="e.g. STUDY-101" maxlength="32" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-sm font-mono uppercase transition" />
             <button id="copyRoomCodeBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               Copy
             </button>
-            <button id="copyInviteLinkBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+            <button id="copyInviteLinkBtn" type="button" class="px-3 py-2 rounded-xl bg-violet-50 border border-violet-200 hover:bg-violet-100 text-xs font-semibold text-violet-700 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
               <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
               Copy Link
             </button>
@@ -284,17 +367,7 @@
 
         <div>
           <label for="firebaseConfigInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Firebase Config (JSON)</label>
-          <textarea
-            id="firebaseConfigInput"
-            rows="6"
-            placeholder='{
-  "apiKey": "YOUR_API_KEY",
-  "authDomain": "your-project.firebaseapp.com",
-  "projectId": "your-project-id"
-}'
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-xs font-mono leading-relaxed transition"
-          ></textarea>
-          <p class="text-[11px] text-slate-500 mt-1">Paste the <code class="bg-slate-100 px-1 py-0.5 rounded">firebaseConfig</code> from your Firebase Console. Stored only in your browser.</p>
+          <textarea id="firebaseConfigInput" rows="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-xs font-mono leading-relaxed transition"></textarea>
         </div>
 
         <p id="syncModalError" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
@@ -307,7 +380,7 @@
             <button id="cancelSyncModalBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
               Close
             </button>
-            <button id="connectCloudBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            <button id="connectCloudBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
               <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
               Connect &amp; Sync Live
             </button>
@@ -317,12 +390,31 @@
     </div>
   </div>
 
+  <!-- Admin Unlock Modal -->
+  <div id="adminModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+    <form id="adminPinForm" class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-sm w-full p-6 card-enter space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">دخول الأدمن (محمد)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">أدخل رمز الأدمن لتفعيل الإضافة والحذف وتعديل الغرفة</p>
+        </div>
+        <button id="closeAdminModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input id="adminPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="أدخل رمز الأدمن" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-500 outline-none text-center text-lg tracking-widest font-bold" required />
+      <p id="adminPinError" class="hidden text-xs font-semibold text-rose-600 text-center">الرمز غير صحيح — حاول مرة تانية.</p>
+      <div class="flex items-center gap-2">
+        <button id="cancelAdminModalBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">إلغاء</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-xs cursor-pointer">تفعيل الأدمن</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'duotrack_step1_state_v1';
+      const STORAGE_KEY = 'duotrack_nursing_2027_v1';
       const CLOUD_CONFIG_KEY = 'duotrack_cloud_config_v1';
       const DEFAULT_FIREBASE_CONFIG = {
         apiKey: "AIzaSyDUhD6GtSYbcvfZDUUf7vVvHMc5KKl44sg",
@@ -336,71 +428,84 @@
 
       let cloudDb = null;
       let cloudUnsubscribe = null;
-      let cloudRoomCode = 'STUDY-101';
-      let cloudStatus = 'local'; // 'local' | 'connecting' | 'connected' | 'error'
+      let cloudRoomCode = 'NURSING-2027';
+      let cloudStatus = 'local';
       let isApplyingRemote = false;
       let lastCloudError = '';
       let lastPoppedKey = null;
+      let activeTab = 'lectures';
+      let selectedCourse = null;
+      let selectedTopic = null;
+      const ADMIN_KEY = 'duotrack_admin_unlocked_v1';
+      const ADMIN_PIN = '2027';
+      let isAdmin = false;
+      try { isAdmin = localStorage.getItem(ADMIN_KEY) === '1'; } catch (e) { isAdmin = false; }
+      const revealedIds = new Set();
 
       let channel = null;
       try {
         if (typeof BroadcastChannel !== 'undefined') {
           channel = new BroadcastChannel('duotrack_live_sync');
         }
-      } catch (e) {
-        channel = null;
-      }
+      } catch (e) { channel = null; }
 
       const defaultState = {
         activeUser: 'alex',
         filter: 'all',
         lectures: [
+          { id: 'gn-1', course: 'Geriatric Nursing', title: '1. Introduction', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-2', course: 'Geriatric Nursing', title: '2. Aging related changes', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-3', course: 'Geriatric Nursing', title: '3. Psychosocial aspects', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-4', course: 'Geriatric Nursing', title: '4. Polypharmacy', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-5', course: 'Geriatric Nursing', title: '5. Common health problem', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-6', course: 'Geriatric Nursing', title: '6. Osteoporosis', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-7', course: 'Geriatric Nursing', title: '7. Communication and attitudes', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-8', course: 'Geriatric Nursing', title: '8. Alzheimer', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-9', course: 'Geriatric Nursing', title: '9. Older Adult Abuse', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-10', course: 'Geriatric Nursing', title: '10. End of life care', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'gn-11', course: 'Geriatric Nursing', title: '11. Fall Prevention', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'rs-1', course: 'Research', title: '1. Introduction', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'rs-2', course: 'Research', title: '2. Ethical Issues', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'rs-3', course: 'Research', title: '3. Research Problem', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'rs-4', course: 'Research', title: '4. Hypothesis', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'rs-5', course: 'Research', title: '5. Sampling', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'rs-6', course: 'Research', title: '6. Literature review', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'rs-7', course: 'Research', title: '7. Research design', completedBy: { alex: false, sam: false }, createdAt: Date.now() },
+          { id: 'rs-8', course: 'Research', title: '8. Dem Final', completedBy: { alex: false, sam: false }, createdAt: Date.now() }
+        ],
+        questions: [
           {
-            id: 'lec-1',
-            course: 'Computer Science',
-            title: 'Lecture 1: How the Web Works',
-            completedBy: { alex: true, sam: true },
-            createdAt: Date.now() - 86400000 * 2
+            id: 'q-1',
+            topic: 'Vital Signs',
+            text: 'What is the normal resting heart rate range for a healthy adult?',
+            options: ['40–60 bpm', '60–100 bpm', '100–120 bpm', '120–140 bpm'],
+            correctIndex: 1,
+            answers: { alex: null, sam: null },
+            createdAt: Date.now() - 3600000
           },
           {
-            id: 'lec-2',
-            course: 'Computer Science',
-            title: 'Lecture 2: HTML & CSS Building Blocks',
-            completedBy: { alex: true, sam: false },
-            createdAt: Date.now() - 86400000
-          },
-          {
-            id: 'lec-3',
-            course: 'Statistics',
-            title: 'Lecture 3: Probability Basics',
-            completedBy: { alex: false, sam: false },
-            createdAt: Date.now() - 3600000 * 5
+            id: 'q-2',
+            topic: 'Infection Control',
+            text: 'What is the single most effective way to prevent the spread of infection?',
+            options: ['Wearing a surgical mask', 'Hand hygiene', 'Wearing shoe covers', 'Using antibiotics'],
+            correctIndex: 1,
+            answers: { alex: null, sam: null },
+            createdAt: Date.now() - 1800000
           }
         ],
         activity: [
-          {
-            id: 'act-1',
-            user: 'sam',
-            text: 'marked "Lecture 1: How the Web Works" complete',
-            time: 'Earlier'
-          },
-          {
-            id: 'act-2',
-            user: 'alex',
-            text: 'marked "Lecture 2: HTML & CSS Building Blocks" complete',
-            time: 'Earlier'
-          }
+          { id: 'act-1', user: 'sam', text: 'marked "Lecture 1: How the Web Works" complete', time: 'Earlier' },
+          { id: 'act-2', user: 'alex', text: 'marked "Lecture 2: HTML & CSS Building Blocks" complete', time: 'Earlier' }
         ]
       };
 
       function sanitizeRoomCode(raw) {
-        return (raw || 'STUDY-101').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32) || 'STUDY-101';
+        return (raw || 'NURSING-2027').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32) || 'NURSING-2027';
       }
 
       function getRoomFromUrl() {
         try {
-          const params = new URLSearchParams(window.location.search);
-          const room = params.get('room');
+          const room = new URLSearchParams(window.location.search).get('room');
           if (room && room.trim()) return sanitizeRoomCode(room);
         } catch (e) {}
         return null;
@@ -427,6 +532,7 @@
                 activeUser: parsed.activeUser === 'sam' ? 'sam' : 'alex',
                 filter: ['all', 'pending', 'both'].includes(parsed.filter) ? parsed.filter : 'all',
                 lectures: parsed.lectures,
+                questions: Array.isArray(parsed.questions) ? parsed.questions : JSON.parse(JSON.stringify(defaultState.questions)),
                 activity: Array.isArray(parsed.activity) ? parsed.activity : []
               };
             }
@@ -438,9 +544,7 @@
       let state = loadState();
 
       function saveState(broadcast = true) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
         if (broadcast && channel) {
           try { channel.postMessage({ type: 'SYNC_STATE', state }); } catch (e) {}
         }
@@ -449,14 +553,8 @@
         }
       }
 
-      function userLabel(user) {
-        return user === 'alex' ? 'Alex' : 'Sam';
-      }
-
-      function formatNow() {
-        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      }
-
+      function userLabel(user) { return user === 'alex' ? 'محمد' : 'هاجر'; }
+      function formatNow() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
       function escapeHtml(str) {
         const div = document.createElement('div');
         div.textContent = str;
@@ -466,23 +564,15 @@
       function addActivity(user, text) {
         state.activity.unshift({
           id: 'act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          user,
-          text,
-          time: formatNow()
+          user, text, time: formatNow()
         });
-        if (state.activity.length > 20) {
-          state.activity.length = 20;
-        }
+        if (state.activity.length > 20) state.activity.length = 20;
       }
 
-      function showToast(message, tone = 'indigo') {
+      function showToast(message, tone = 'violet') {
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
-        const colorClasses = tone === 'emerald'
-          ? 'bg-emerald-600 text-white'
-          : tone === 'teal'
-            ? 'bg-teal-600 text-white'
-            : 'bg-slate-900 text-white';
+        const colorClasses = tone === 'emerald' ? 'bg-emerald-600 text-white' : tone === 'teal' ? 'bg-teal-600 text-white' : 'bg-slate-900 text-white';
         toast.className = `${colorClasses} px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium toast-enter flex items-center gap-2`;
         toast.textContent = message;
         container.appendChild(toast);
@@ -491,7 +581,7 @@
           toast.style.transform = 'translateY(8px)';
           toast.style.transition = 'all 0.25s ease';
           setTimeout(() => toast.remove(), 260);
-        }, 2600);
+        }, 2500);
       }
 
       function copyTextSafe(text) {
@@ -524,18 +614,9 @@
             window.history.replaceState({}, '', url.toString());
           }
         } catch (e) {}
-
-        copyTextSafe(link).then(() => {
-          showToast(`Invite link copied for room ${code}!`, 'emerald');
-        });
-
-        // Also offer native mobile share sheet when supported
+        copyTextSafe(link).then(() => showToast(`Invite link copied for room ${code}!`, 'emerald'));
         if (navigator.share && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
-          navigator.share({
-            title: 'DuoTrack — Shared Lecture Tracker',
-            text: `Join my DuoTrack study room (${code}):`,
-            url: link
-          }).catch(() => {});
+          navigator.share({ title: 'DuoTrack — Shared Lecture Tracker', text: `Join my DuoTrack study room (${code}):`, url: link }).catch(() => {});
         }
       }
 
@@ -574,10 +655,10 @@
           banner.innerHTML = `<strong>Connected!</strong> Any change in room <code class="bg-emerald-100 px-1 py-0.5 rounded">${escapeHtml(cloudRoomCode)}</code> syncs live across devices.`;
           disconnectBtn.classList.remove('hidden');
         } else if (cloudStatus === 'connecting') {
-          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 transition cursor-pointer';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 live-dot';
+          btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 transition cursor-pointer';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-violet-500 live-dot';
           text.textContent = `Connecting · ${cloudRoomCode}...`;
-          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200';
+          banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-violet-50 text-violet-800 border border-violet-200';
           banner.textContent = `Connecting to Firestore room ${cloudRoomCode}...`;
           disconnectBtn.classList.add('hidden');
         } else if (cloudStatus === 'error') {
@@ -585,7 +666,7 @@
           dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
           text.textContent = 'Sync Error · Tap for details';
           banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
-          banner.textContent = lastCloudError ? ('Sync error: ' + lastCloudError) : 'Could not connect to Firestore. Check your config and Firestore rules, then try again.';
+          banner.textContent = lastCloudError ? ('Sync error: ' + lastCloudError) : 'Could not connect to Firestore.';
           disconnectBtn.classList.remove('hidden');
         } else {
           btn.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer';
@@ -602,27 +683,18 @@
         try {
           cloudDb.collection('duotrack_rooms').doc(cloudRoomCode).set({
             lectures: state.lectures,
+            questions: state.questions || [],
             activity: state.activity,
             updatedAt: Date.now()
-          }, { merge: true }).catch((err) => {
-            console.warn('Cloud push failed:', err);
-            showToast('Cloud sync failed to save');
-          });
-        } catch (err) {
-          console.warn('Cloud push error:', err);
-        }
+          }, { merge: true }).catch(() => showToast('Cloud sync failed to save'));
+        } catch (err) {}
       }
 
       function disconnectCloud(clearSaved = false) {
-        if (typeof cloudUnsubscribe === 'function') {
-          cloudUnsubscribe();
-          cloudUnsubscribe = null;
-        }
+        if (typeof cloudUnsubscribe === 'function') { cloudUnsubscribe(); cloudUnsubscribe = null; }
         cloudDb = null;
         cloudStatus = 'local';
-        if (clearSaved) {
-          try { localStorage.removeItem(CLOUD_CONFIG_KEY); } catch (e) {}
-        }
+        if (clearSaved) { try { localStorage.removeItem(CLOUD_CONFIG_KEY); } catch (e) {} }
         updateSyncUI();
       }
 
@@ -647,43 +719,28 @@
           cloudUnsubscribe = docRef.onSnapshot((snapshot) => {
             cloudStatus = 'connected';
             updateSyncUI();
-
             if (snapshot.exists) {
               const data = snapshot.data();
               if (data && Array.isArray(data.lectures)) {
                 isApplyingRemote = true;
                 state.lectures = data.lectures;
-                if (Array.isArray(data.activity)) {
-                  state.activity = data.activity;
-                }
+                if (Array.isArray(data.questions)) state.questions = data.questions;
+                if (Array.isArray(data.activity)) state.activity = data.activity;
                 saveState(false);
                 renderAll();
                 isApplyingRemote = false;
               }
             } else {
-              docRef.set({
-                lectures: state.lectures,
-                activity: state.activity,
-                updatedAt: Date.now()
-              }).catch((err) => {
-                console.warn('Initial room write error:', err);
-                lastCloudError = (err && err.message) ? err.message : String(err);
-                cloudStatus = 'error';
-                updateSyncUI();
-              });
+              docRef.set({ lectures: state.lectures, activity: state.activity, updatedAt: Date.now() }).catch(() => {});
             }
           }, (err) => {
-            console.error('Firestore listener error:', err);
             lastCloudError = (err && err.message) ? err.message : String(err || 'Unknown error');
             cloudStatus = 'error';
             updateSyncUI();
-            showToast('Cloud sync error — tap status pill for details');
           });
 
           if (persist) {
-            try {
-              localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ config, roomCode: cleanRoom }));
-            } catch (e) {}
+            try { localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ config, roomCode: cleanRoom })); } catch (e) {}
           }
         } catch (err) {
           lastCloudError = (err && err.message) ? err.message : String(err);
@@ -694,29 +751,21 @@
       }
 
       function celebrateBothDone() {
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 65, spread: 60, origin: { y: 0.7 } });
-        }
+        if (typeof confetti === 'function') confetti({ particleCount: 65, spread: 60, origin: { y: 0.7 } });
       }
 
       function renderSwitcher() {
         const alexBtn = document.getElementById('switchAlex');
         const samBtn = document.getElementById('switchSam');
         const isAlex = state.activeUser === 'alex';
-
-        alexBtn.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
-          isAlex ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200 shadow-xs' : 'text-slate-500 hover:bg-slate-50'
-        }`;
-        samBtn.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
-          !isAlex ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-200 shadow-xs' : 'text-slate-500 hover:bg-slate-50'
-        }`;
+        alexBtn.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${isAlex ? 'bg-violet-50 text-violet-700 ring-1 ring-violet-200 shadow-xs' : 'text-slate-500 hover:bg-slate-50'}`;
+        samBtn.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${!isAlex ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-200 shadow-xs' : 'text-slate-500 hover:bg-slate-50'}`;
       }
 
       function renderProgress() {
         const total = state.lectures.length;
         const alexDone = state.lectures.filter(l => l.completedBy && l.completedBy.alex).length;
         const samDone = state.lectures.filter(l => l.completedBy && l.completedBy.sam).length;
-
         const alexPct = total === 0 ? 0 : Math.round((alexDone / total) * 100);
         const samPct = total === 0 ? 0 : Math.round((samDone / total) * 100);
         const combinedPct = total === 0 ? 0 : Math.round(((alexDone + samDone) / (total * 2)) * 100);
@@ -734,110 +783,391 @@
       function renderFilters() {
         document.querySelectorAll('.filter-btn').forEach(btn => {
           const active = btn.dataset.filter === state.filter;
-          btn.className = `filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-            active ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-          }`;
+          btn.className = `filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${active ? 'bg-slate-900 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}`;
         });
       }
 
-      function getFilteredLectures() {
-        if (state.filter === 'both') {
-          return state.lectures.filter(l => l.completedBy && l.completedBy.alex && l.completedBy.sam);
-        }
-        if (state.filter === 'pending') {
-          return state.lectures.filter(l => !(l.completedBy && l.completedBy.alex && l.completedBy.sam));
-        }
-        return state.lectures;
+      function getCourseLectures(courseName) {
+        const key = (courseName || 'General').trim().toLowerCase();
+        return state.lectures.filter(l => ((l.course || 'General').trim().toLowerCase()) === key);
       }
 
-      function renderLectures() {
-        const list = document.getElementById('lecturesList');
-        const filtered = getFilteredLectures();
-        document.getElementById('lectureCountLabel').textContent =
-          `${filtered.length} ${filtered.length === 1 ? 'lecture' : 'lectures'}`;
+      function getFilteredLectures() {
+        const base = selectedCourse ? getCourseLectures(selectedCourse) : state.lectures;
+        if (state.filter === 'both') return base.filter(l => l.completedBy && l.completedBy.alex && l.completedBy.sam);
+        if (state.filter === 'pending') return base.filter(l => !(l.completedBy && l.completedBy.alex && l.completedBy.sam));
+        return base;
+      }
 
-        if (filtered.length === 0) {
-          list.innerHTML = `
-            <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center">
-              <p class="text-sm font-semibold text-slate-700 mb-1">No lectures match this filter</p>
-              <p class="text-xs text-slate-500">Add a new lecture above or switch to "All".</p>
-            </div>
-          `;
+      function renderCoursesGrid() {
+        const grid = document.getElementById('coursesGrid');
+        const map = new Map();
+        state.lectures.forEach(lec => {
+          const name = (lec.course || 'General').trim() || 'General';
+          const key = name.toLowerCase();
+          if (!map.has(key)) map.set(key, { name, lectures: [] });
+          map.get(key).lectures.push(lec);
+        });
+        const courses = Array.from(map.values());
+
+        if (courses.length === 0) {
+          grid.innerHTML = `<div class="sm:col-span-2 bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-semibold text-slate-700 mb-1">No courses yet</p><p class="text-xs text-slate-500">Add a lecture above and its course card will appear here automatically.</p></div>`;
           return;
         }
 
+        grid.innerHTML = courses.map((course, idx) => {
+          const total = course.lectures.length;
+          const alexDone = course.lectures.filter(l => l.completedBy && l.completedBy.alex).length;
+          const samDone = course.lectures.filter(l => l.completedBy && l.completedBy.sam).length;
+          const bothDone = course.lectures.filter(l => l.completedBy && l.completedBy.alex && l.completedBy.sam).length;
+          const pct = total === 0 ? 0 : Math.round(((alexDone + samDone) / (total * 2)) * 100);
+          const allComplete = total > 0 && bothDone === total;
+
+          return `
+            <button type="button" data-open-course="${escapeHtml(course.name)}" class="card-enter text-left bg-white hover:border-violet-300 hover:shadow-md active:scale-[0.99] rounded-3xl border ${allComplete ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} p-5 shadow-sm transition cursor-pointer flex flex-col gap-3" style="animation-delay:${Math.min(idx * 45, 220)}ms">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide ${allComplete ? 'text-emerald-700 bg-emerald-50' : 'text-violet-600 bg-violet-50'} px-2.5 py-0.5 rounded-full mb-2">
+                    <i data-lucide="folder" class="w-3 h-3"></i>
+                    ${total} ${total === 1 ? 'lecture' : 'lectures'}
+                  </span>
+                  <h4 class="text-lg font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(course.name)}</h4>
+                </div>
+                <span class="w-9 h-9 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="space-y-1.5 mt-auto">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-600 tabular-nums">
+                  <span>${pct}% complete</span>
+                  <span class="flex items-center gap-2.5">
+                    <span class="text-violet-700">محمد ${alexDone}/${total}</span>
+                    <span class="text-teal-700">هاجر ${samDone}/${total}</span>
+                  </span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${allComplete ? 'bg-emerald-500' : 'bg-violet-600'} rounded-full progress-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderLectures() {
+        const grid = document.getElementById('coursesGrid');
+        const list = document.getElementById('lecturesList');
+        const detailHeader = document.getElementById('courseDetailHeader');
+        const filterBar = document.getElementById('lectureFilterBar');
+
+        // If selectedCourse no longer has any lectures (e.g. deleted), return to course cards
+        if (selectedCourse && getCourseLectures(selectedCourse).length === 0) {
+          selectedCourse = null;
+        }
+
+        if (!selectedCourse) {
+          grid.classList.remove('hidden');
+          list.classList.add('hidden');
+          detailHeader.classList.add('hidden');
+          filterBar.classList.add('hidden');
+          renderCoursesGrid();
+          return;
+        }
+
+        grid.classList.add('hidden');
+        list.classList.remove('hidden');
+        detailHeader.classList.remove('hidden');
+        filterBar.classList.remove('hidden');
+
+        const courseLecs = getCourseLectures(selectedCourse);
+        const bothDoneCount = courseLecs.filter(l => l.completedBy && l.completedBy.alex && l.completedBy.sam).length;
+        document.getElementById('selectedCourseHeading').textContent = selectedCourse;
+        document.getElementById('selectedCourseStats').textContent = `${bothDoneCount}/${courseLecs.length} both done`;
+        const filtered = getFilteredLectures();
+        document.getElementById('lectureCountLabel').textContent = `${filtered.length} ${filtered.length === 1 ? 'lecture' : 'lectures'}`;
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-semibold text-slate-700 mb-1">No lectures match this filter</p><p class="text-xs text-slate-500">Add a new lecture above or switch to "All".</p></div>`;
+          return;
+        }
         list.innerHTML = filtered.map((lec, idx) => {
           const alexDone = Boolean(lec.completedBy && lec.completedBy.alex);
           const samDone = Boolean(lec.completedBy && lec.completedBy.sam);
           const bothDone = alexDone && samDone;
-
           let badgeHtml = '';
-          if (bothDone) {
-            badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="sparkles" class="w-3 h-3"></i>Both done!</span>`;
-          } else if (alexDone && !samDone) {
-            badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Waiting on Sam</span>`;
-          } else if (!alexDone && samDone) {
-            badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Waiting on Alex</span>`;
-          } else {
-            badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">Not started</span>`;
-          }
+          if (bothDone) badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="sparkles" class="w-3 h-3"></i>Both done!</span>`;
+          else if (alexDone && !samDone) badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">في انتظار هاجر</span>`;
+          else if (!alexDone && samDone) badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">في انتظار محمد</span>`;
+          else badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">Not started</span>`;
 
           const alexPop = lastPoppedKey === `${lec.id}:alex` ? 'pop-check' : '';
           const samPop = lastPoppedKey === `${lec.id}:sam` ? 'pop-check' : '';
-
           return `
             <article class="card-enter bg-white rounded-3xl border ${bothDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} p-4 sm:p-5 shadow-sm transition-colors duration-300" style="animation-delay: ${Math.min(idx * 40, 200)}ms">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap mb-1.5">
-                    <span class="text-[11px] font-semibold uppercase tracking-wide text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">${escapeHtml(lec.course)}</span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wide text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md">${escapeHtml(lec.course)}</span>
                     ${badgeHtml}
                   </div>
                   <h4 class="text-base font-semibold ${bothDone ? 'text-slate-600 line-through decoration-emerald-500/70' : 'text-slate-900'} break-words">${escapeHtml(lec.title)}</h4>
                 </div>
-                <button type="button" data-action="delete" data-id="${escapeHtml(lec.id)}" aria-label="Delete lecture" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                ${isAdmin ? `<button type="button" data-action="delete" data-id="${escapeHtml(lec.id)}" aria-label="Delete lecture" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
               </div>
               <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
-                <button type="button" data-action="toggle" data-user="alex" data-id="${escapeHtml(lec.id)}" class="${alexPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${
-                  alexDone ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60'
-                }">
-                  <i data-lucide="${alexDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
-                  Alex ${alexDone ? 'done' : 'mark done'}
-                </button>
-                <button type="button" data-action="toggle" data-user="sam" data-id="${escapeHtml(lec.id)}" class="${samPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${
-                  samDone ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-300 hover:bg-teal-50/60'
-                }">
-                  <i data-lucide="${samDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
-                  Sam ${samDone ? 'done' : 'mark done'}
-                </button>
+                <button type="button" data-action="toggle" data-user="alex" data-id="${escapeHtml(lec.id)}" class="${alexPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${alexDone ? 'bg-violet-600 text-white border-violet-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-violet-300 hover:bg-violet-50/60'}"><i data-lucide="${alexDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>محمد ${alexDone ? 'done' : 'mark done'}</button>
+                <button type="button" data-action="toggle" data-user="sam" data-id="${escapeHtml(lec.id)}" class="${samPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${samDone ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-300 hover:bg-teal-50/60'}"><i data-lucide="${samDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>هاجر ${samDone ? 'done' : 'mark done'}</button>
               </div>
             </article>
           `;
         }).join('');
-
         lastPoppedKey = null;
       }
 
-      function renderFeed() {
-        const feed = document.getElementById('activityFeed');
-        if (state.activity.length === 0) {
-          feed.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Updates from Alex and Sam will appear here live.</p>`;
+      function renderFeed() {}
+
+      function renderTabs() {
+        const lTab = document.getElementById('lecturesTab');
+        const qTab = document.getElementById('quizTab');
+        const lBtn = document.getElementById('tabLecturesBtn');
+        const qBtn = document.getElementById('tabQuizBtn');
+        const isQuiz = activeTab === 'quiz';
+        lTab.classList.toggle('hidden', isQuiz);
+        qTab.classList.toggle('hidden', !isQuiz);
+        lBtn.className = `inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${!isQuiz ? 'bg-violet-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'}`;
+        qBtn.className = `inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${isQuiz ? 'bg-violet-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'}`;
+        document.getElementById('quizCountBadge').textContent = (state.questions || []).length;
+      }
+
+      function getTopicQuestions(topicName) {
+        const key = (topicName || 'General').trim().toLowerCase();
+        return (state.questions || []).filter(q => ((q.topic || 'General').trim().toLowerCase()) === key);
+      }
+
+      function renderTopicsGrid(isCorrectFor) {
+        const grid = document.getElementById('topicsGrid');
+        const map = new Map();
+        (state.questions || []).forEach(q => {
+          const name = (q.topic || 'General').trim() || 'General';
+          const key = name.toLowerCase();
+          if (!map.has(key)) map.set(key, { name, questions: [] });
+          map.get(key).questions.push(q);
+        });
+        const topics = Array.from(map.values());
+
+        if (topics.length === 0) {
+          grid.innerHTML = `<div class="sm:col-span-2 bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-semibold text-slate-700 mb-1">No quiz topics yet</p><p class="text-xs text-slate-500">Paste questions above and their topic card will appear here automatically.</p></div>`;
           return;
         }
 
-        feed.innerHTML = state.activity.map(item => {
-          const isAlex = item.user === 'alex';
-          const badgeClass = isAlex ? 'bg-indigo-100 text-indigo-700' : 'bg-teal-100 text-teal-700';
+        grid.innerHTML = topics.map((t, idx) => {
+          const total = t.questions.length;
+          const alexRight = t.questions.filter(q => isCorrectFor(q, 'alex')).length;
+          const samRight = t.questions.filter(q => isCorrectFor(q, 'sam')).length;
+          const bothRight = t.questions.filter(q => isCorrectFor(q, 'alex') && isCorrectFor(q, 'sam')).length;
+          const pct = total === 0 ? 0 : Math.round(((alexRight + samRight) / (total * 2)) * 100);
+          const allDone = total > 0 && bothRight === total;
+
           return `
-            <div class="feed-enter flex items-start gap-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span class="w-6 h-6 rounded-full ${badgeClass} text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${isAlex ? 'A' : 'S'}</span>
-              <div class="min-w-0 flex-1">
-                <p class="text-xs text-slate-700 leading-snug"><strong class="text-slate-900">${userLabel(item.user)}</strong> ${escapeHtml(item.text)}</p>
-                <span class="text-[10px] text-slate-400">${escapeHtml(item.time)}</span>
+            <button type="button" data-open-topic="${escapeHtml(t.name)}" class="card-enter text-left bg-white hover:border-violet-300 hover:shadow-md active:scale-[0.99] rounded-3xl border ${allDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} p-5 shadow-sm transition cursor-pointer flex flex-col gap-3" style="animation-delay:${Math.min(idx * 45, 220)}ms">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide ${allDone ? 'text-emerald-700 bg-emerald-50' : 'text-violet-600 bg-violet-50'} px-2.5 py-0.5 rounded-full mb-2">
+                    <i data-lucide="help-circle" class="w-3 h-3"></i>
+                    ${total} ${total === 1 ? 'question' : 'questions'}
+                  </span>
+                  <h4 class="text-lg font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(t.name)}</h4>
+                </div>
+                <span class="w-9 h-9 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </span>
               </div>
-            </div>
+              <div class="space-y-1.5 mt-auto">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-600 tabular-nums">
+                  <span>${pct}% score</span>
+                  <span class="flex items-center gap-2.5">
+                    <span class="text-violet-700">محمد ${alexRight}/${total}</span>
+                    <span class="text-teal-700">هاجر ${samRight}/${total}</span>
+                  </span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${allDone ? 'bg-emerald-500' : 'bg-violet-600'} rounded-full progress-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderQuiz() {
+        if (!Array.isArray(state.questions)) state.questions = [];
+        const grid = document.getElementById('topicsGrid');
+        const list = document.getElementById('questionsList');
+        const detailHeader = document.getElementById('topicDetailHeader');
+        const total = state.questions.length;
+        const isCorrectFor = (q, who) => {
+          const a = q.answers ? q.answers[who] : null;
+          return q.type === 'qa' ? a === 'got' : (a !== null && a !== undefined && a === q.correctIndex);
+        };
+        const alexRight = state.questions.filter(q => isCorrectFor(q, 'alex')).length;
+        const samRight = state.questions.filter(q => isCorrectFor(q, 'sam')).length;
+        document.getElementById('quizSummaryHeading').textContent = total === 1 ? '1 question ready' : `${total} questions ready`;
+        document.getElementById('quizScoreAlex').textContent = `${alexRight}/${total}`;
+        document.getElementById('quizScoreSam').textContent = `${samRight}/${total}`;
+
+        if (selectedTopic && getTopicQuestions(selectedTopic).length === 0) {
+          selectedTopic = null;
+        }
+
+        if (!selectedTopic) {
+          grid.classList.remove('hidden');
+          list.classList.add('hidden');
+          detailHeader.classList.add('hidden');
+          renderTopicsGrid(isCorrectFor);
+          return;
+        }
+
+        grid.classList.add('hidden');
+        list.classList.remove('hidden');
+        detailHeader.classList.remove('hidden');
+
+        const topicQs = getTopicQuestions(selectedTopic);
+        const tAlex = topicQs.filter(q => isCorrectFor(q, 'alex')).length;
+        const tSam = topicQs.filter(q => isCorrectFor(q, 'sam')).length;
+        document.getElementById('selectedTopicHeading').textContent = selectedTopic;
+        document.getElementById('selectedTopicStats').textContent = `محمد ${tAlex}/${topicQs.length} · هاجر ${tSam}/${topicQs.length}`;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        const me = state.activeUser;
+        list.innerHTML = topicQs.map((q, idx) => {
+          const answers = q.answers || { alex: null, sam: null };
+          const myChoice = answers[me];
+
+          // Interactive Flashcard / Q&A card (Question + Correct Answer)
+          if (q.type === 'qa') {
+            const isRevealed = revealedIds.has(q.id);
+            const meDoneQa = myChoice === 'got' || myChoice === 'review';
+            const fmtQaPartner = (who, label) => {
+              const val = answers[who];
+              if (!val) return `<span class="text-slate-400">${label}: waiting...</span>`;
+              if (who !== me && !meDoneQa) return `<span class="text-violet-600 font-semibold">${label}: answered (hidden)</span>`;
+              return val === 'got'
+                ? `<span class="text-emerald-700 font-bold">${label}: ✓ got it</span>`
+                : `<span class="text-amber-700 font-bold">${label}: ↻ review</span>`;
+            };
+            const alexStatus = fmtQaPartner('alex', 'محمد');
+            const samStatus = fmtQaPartner('sam', 'هاجر');
+
+            return `
+              <article class="card-enter bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3" style="animation-delay:${Math.min(idx * 40, 200)}ms">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                      <span class="inline-block text-[11px] font-extrabold text-white bg-slate-900 px-2 py-0.5 rounded-md tabular-nums">Q${idx + 1}</span>
+                      <span class="inline-block text-[11px] font-semibold uppercase tracking-wide text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md">${escapeHtml(q.topic || 'General')}</span>
+                      <span class="inline-block text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Flashcard</span>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900 break-words leading-snug">${escapeHtml(q.text)}</h4>
+                  </div>
+                  ${isAdmin ? `<button type="button" data-q-action="delete" data-qid="${escapeHtml(q.id)}" aria-label="Delete question" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                </div>
+
+                <div class="space-y-2.5">
+                  <button type="button" data-q-action="reveal" data-qid="${escapeHtml(q.id)}" class="w-full py-2.5 px-4 rounded-2xl border border-violet-200 bg-violet-50/70 hover:bg-violet-100/70 text-violet-800 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="${isRevealed ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                    ${isRevealed ? 'Hide Answer' : 'Show Answer'}
+                  </button>
+
+                  ${isRevealed ? `
+                    <div class="card-enter rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3">
+                      <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">Correct Answer</p>
+                      <p class="text-sm font-semibold text-emerald-950 leading-relaxed">${escapeHtml(q.answerText || '')}</p>
+                    </div>
+                  ` : ''}
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-q-action="mark" data-mark="got" data-qid="${escapeHtml(q.id)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${myChoice === 'got' ? 'bg-emerald-600 text-white border-emerald-600 pop-check shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50'}">
+                      <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                      I got it
+                    </button>
+                    <button type="button" data-q-action="mark" data-mark="review" data-qid="${escapeHtml(q.id)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${myChoice === 'review' ? 'bg-amber-500 text-white border-amber-500 pop-check shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-300 hover:bg-amber-50'}">
+                      <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                      Review again
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs">
+                  <div class="flex items-center gap-3 flex-wrap">${alexStatus}${samStatus}</div>
+                  <span class="text-[11px] text-slate-400">Answering as <strong class="text-slate-600">${userLabel(me)}</strong></span>
+                </div>
+              </article>
+            `;
+          }
+          const answeredByMe = myChoice !== null && myChoice !== undefined;
+          const fmtMcqPartner = (who, label) => {
+            const val = answers[who];
+            if (val === null || val === undefined) return `<span class="text-slate-400">${label}: waiting...</span>`;
+            if (who !== me && !answeredByMe) return `<span class="text-violet-600 font-semibold">${label}: answered (hidden)</span>`;
+            return val === q.correctIndex
+              ? `<span class="text-emerald-700 font-bold">${label}: ✓ correct</span>`
+              : `<span class="text-rose-600 font-bold">${label}: ✗ (${letters[val]})</span>`;
+          };
+          const alexStatus = fmtMcqPartner('alex', 'محمد');
+          const samStatus = fmtMcqPartner('sam', 'هاجر');
+
+          const optionsHtml = (q.options || []).map((opt, oi) => {
+            const isCorrect = oi === q.correctIndex;
+            const isMine = myChoice === oi;
+            const alexPicked = answers.alex === oi;
+            const samPicked = answers.sam === oi;
+            const anyWrongPicked = (alexPicked && !isCorrect) || (samPicked && !isCorrect);
+
+            let cls = 'bg-slate-50 border-slate-200 text-slate-800 hover:border-violet-300 hover:bg-violet-50/60';
+            if (answeredByMe) {
+              if (isCorrect) cls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+              else if (isMine && !isCorrect) cls = 'bg-rose-50 border-rose-400 text-rose-800';
+              else if (anyWrongPicked) cls = 'bg-rose-50/70 border-rose-300 text-rose-800';
+              else cls = 'bg-slate-50/60 border-slate-200 text-slate-400';
+            }
+
+            const partnerTags = [];
+            if (answeredByMe && alexPicked) {
+              partnerTags.push(`<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isCorrect ? 'bg-violet-600 text-white' : 'bg-rose-600 text-white'}">محمد${isCorrect ? ' ✓' : ' ✗'}</span>`);
+            }
+            if (answeredByMe && samPicked) {
+              partnerTags.push(`<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isCorrect ? 'bg-teal-600 text-white' : 'bg-rose-600 text-white'}">هاجر${isCorrect ? ' ✓' : ' ✗'}</span>`);
+            }
+
+            return `
+              <button type="button" data-q-action="answer" data-qid="${escapeHtml(q.id)}" data-opt="${oi}" class="w-full text-left px-3.5 py-2.5 rounded-2xl border text-sm transition flex items-center gap-2.5 cursor-pointer ${cls}">
+                <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${answeredByMe && isCorrect ? 'bg-emerald-600 text-white' : (answeredByMe && (isMine || anyWrongPicked)) ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${letters[oi]}</span>
+                <span class="flex-1 break-words">${escapeHtml(opt)}</span>
+                <span class="flex items-center gap-1 flex-wrap justify-end shrink-0">
+                  ${partnerTags.join('')}
+                  ${answeredByMe && isCorrect ? '<span class="text-emerald-700 text-[11px] font-bold ml-1">Correct</span>' : ''}
+                </span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <article class="card-enter bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3" style="animation-delay:${Math.min(idx * 40, 200)}ms">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                    <span class="inline-block text-[11px] font-extrabold text-white bg-slate-900 px-2 py-0.5 rounded-md tabular-nums">Q${idx + 1}</span>
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-wide text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md">${escapeHtml(q.topic || 'General')}</span>
+                  </div>
+                  <h4 class="text-base font-bold text-slate-900 break-words">${escapeHtml(q.text)}</h4>
+                </div>
+                ${isAdmin ? `<button type="button" data-q-action="delete" data-qid="${escapeHtml(q.id)}" aria-label="Delete question" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optionsHtml}</div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs">
+                <div class="flex items-center gap-3 flex-wrap">${alexStatus}${samStatus}</div>
+                <span class="text-[11px] text-slate-400">Answering as <strong class="text-slate-600">${userLabel(me)}</strong></span>
+              </div>
+            </article>
           `;
         }).join('');
       }
@@ -847,56 +1177,51 @@
         renderProgress();
         renderFilters();
         renderLectures();
+        renderTabs();
+        renderQuiz();
         renderFeed();
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
+        updateAdminUI();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
       }
 
-      // Main UI Event Listeners
-      document.getElementById('switchAlex').addEventListener('click', () => {
-        state.activeUser = 'alex';
-        saveState(false);
-        renderSwitcher();
-        showToast('Switched view to Alex', 'indigo');
-      });
-
-      document.getElementById('switchSam').addEventListener('click', () => {
-        state.activeUser = 'sam';
-        saveState(false);
-        renderSwitcher();
-        showToast('Switched view to Sam', 'teal');
-      });
+      // Listeners
+      document.getElementById('switchAlex').addEventListener('click', () => { state.activeUser = 'alex'; saveState(false); renderAll(); showToast('تم التبديل إلى محمد'); });
+      document.getElementById('switchSam').addEventListener('click', () => { state.activeUser = 'sam'; saveState(false); renderAll(); showToast('تم التبديل إلى هاجر', 'teal'); });
 
       document.getElementById('addLectureForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const courseInput = document.getElementById('lectureCourse');
-        const titleInput = document.getElementById('lectureTitle');
-        const course = courseInput.value.trim();
-        const title = titleInput.value.trim();
+        if (!isAdmin) { showToast('التعديل متاح للأدمن فقط'); return; }
+        const c = document.getElementById('lectureCourse');
+        const t = document.getElementById('lectureTitle');
+        const course = c.value.trim();
+        const title = t.value.trim();
         if (!course || !title) return;
-
-        state.lectures.unshift({
-          id: 'lec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          course,
-          title,
-          completedBy: { alex: false, sam: false },
-          createdAt: Date.now()
-        });
+        state.lectures.unshift({ id: 'lec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), course, title, completedBy: { alex: false, sam: false }, createdAt: Date.now() });
         addActivity(state.activeUser, `added "${title}" (${course})`);
-        courseInput.value = '';
-        titleInput.value = '';
-        saveState(true);
-        renderAll();
-        showToast(`Added "${title}"`, 'indigo');
+        c.value = selectedCourse ? selectedCourse : ''; t.value = '';
+        saveState(true); renderAll();
+        showToast(`Added "${title}"`);
       });
 
       document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filter = btn.dataset.filter;
-          saveState(false);
-          renderAll();
-        });
+        btn.addEventListener('click', () => { state.filter = btn.dataset.filter; saveState(false); renderAll(); });
+      });
+
+      // Course Cards Navigation Listeners
+      document.getElementById('coursesGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('button[data-open-course]');
+        if (!card) return;
+        selectedCourse = card.dataset.openCourse;
+        const cInput = document.getElementById('lectureCourse');
+        if (cInput) cInput.value = selectedCourse;
+        renderAll();
+      });
+
+      document.getElementById('backToCoursesBtn').addEventListener('click', () => {
+        selectedCourse = null;
+        const cInput = document.getElementById('lectureCourse');
+        if (cInput) cInput.value = '';
+        renderAll();
       });
 
       document.getElementById('lecturesList').addEventListener('click', (e) => {
@@ -906,72 +1231,115 @@
         const id = btn.dataset.id;
         const lecture = state.lectures.find(l => l.id === id);
         if (!lecture) return;
-
         if (action === 'toggle') {
           const user = btn.dataset.user === 'sam' ? 'sam' : 'alex';
           if (!lecture.completedBy) lecture.completedBy = { alex: false, sam: false };
           const prevBoth = lecture.completedBy.alex && lecture.completedBy.sam;
-          const nextVal = !lecture.completedBy[user];
-          lecture.completedBy[user] = nextVal;
+          lecture.completedBy[user] = !lecture.completedBy[user];
           lastPoppedKey = `${id}:${user}`;
-          addActivity(user, `${nextVal ? 'completed' : 'unchecked'} "${lecture.title}"`);
-          saveState(true);
-          renderAll();
-
+          addActivity(user, `${lecture.completedBy[user] ? 'completed' : 'unchecked'} "${lecture.title}"`);
+          saveState(true); renderAll();
           if (!prevBoth && lecture.completedBy.alex && lecture.completedBy.sam) {
             celebrateBothDone();
-            showToast(`Both Alex & Sam finished "${lecture.title}"!`, 'emerald');
+            showToast(`محمد وهاجر finished "${lecture.title}"!`, 'emerald');
           }
         } else if (action === 'delete') {
+          if (!isAdmin) { showToast('التعديل متاح للأدمن فقط'); return; }
           state.lectures = state.lectures.filter(l => l.id !== id);
           addActivity(state.activeUser, `removed "${lecture.title}"`);
-          saveState(true);
-          renderAll();
+          saveState(true); renderAll();
           showToast('Lecture removed');
         }
       });
 
-      document.getElementById('clearFeedBtn').addEventListener('click', () => {
-        state.activity = [];
-        saveState(true);
-        renderFeed();
-      });
 
-      // Cloud Sync Modal Event Listeners
       const syncModal = document.getElementById('syncModal');
       const syncModalError = document.getElementById('syncModalError');
       const roomCodeInput = document.getElementById('roomCodeInput');
       const firebaseConfigInput = document.getElementById('firebaseConfigInput');
 
       function openSyncModal() {
+        if (!isAdmin) { openAdminModal(); return; }
         syncModalError.classList.add('hidden');
         roomCodeInput.value = cloudRoomCode;
         syncModal.classList.remove('hidden');
         syncModal.classList.add('flex');
         updateSyncUI();
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }
+      function closeSyncModal() { syncModal.classList.add('hidden'); syncModal.classList.remove('flex'); }
+
+      function updateAdminUI() {
+        const btn = document.getElementById('adminToggleBtn');
+        const icon = document.getElementById('adminToggleIcon');
+        const text = document.getElementById('adminToggleText');
+        const addLec = document.getElementById('addLectureForm');
+        const bulk = document.getElementById('bulkPasteCard');
+        if (btn && icon && text) {
+          if (isAdmin) {
+            btn.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-violet-600 text-white border border-violet-600 hover:bg-violet-700 transition cursor-pointer';
+            icon.setAttribute('data-lucide', 'unlock');
+            text.textContent = 'Admin: محمد';
+          } else {
+            btn.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition cursor-pointer';
+            icon.setAttribute('data-lucide', 'lock');
+            text.textContent = 'Guest View';
+          }
         }
+        if (addLec) addLec.classList.toggle('hidden', !isAdmin);
+        if (bulk) bulk.classList.toggle('hidden', !isAdmin);
       }
 
-      function closeSyncModal() {
-        syncModal.classList.add('hidden');
-        syncModal.classList.remove('flex');
+      const adminModal = document.getElementById('adminModal');
+      function openAdminModal() {
+        document.getElementById('adminPinError').classList.add('hidden');
+        document.getElementById('adminPinInput').value = '';
+        adminModal.classList.remove('hidden');
+        adminModal.classList.add('flex');
       }
+      function closeAdminModal() {
+        adminModal.classList.add('hidden');
+        adminModal.classList.remove('flex');
+      }
+
+      document.getElementById('adminToggleBtn').addEventListener('click', () => {
+        if (isAdmin) {
+          isAdmin = false;
+          try { localStorage.setItem(ADMIN_KEY, '0'); } catch (e) {}
+          renderAll();
+          showToast('تم تفعيل وضع العرض فقط (Guest)');
+        } else {
+          openAdminModal();
+        }
+      });
+      document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+      document.getElementById('cancelAdminModalBtn').addEventListener('click', closeAdminModal);
+      adminModal.addEventListener('click', (e) => { if (e.target === adminModal) closeAdminModal(); });
+
+      document.getElementById('adminPinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pin = document.getElementById('adminPinInput').value.trim();
+        if (pin === ADMIN_PIN) {
+          isAdmin = true;
+          try { localStorage.setItem(ADMIN_KEY, '1'); } catch (e) {}
+          closeAdminModal();
+          renderAll();
+          showToast('أهلاً يا محمد — تم تفعيل وضع الأدمن!', 'emerald');
+        } else {
+          document.getElementById('adminPinError').classList.remove('hidden');
+        }
+      });
 
       document.getElementById('syncStatusBtn').addEventListener('click', openSyncModal);
       document.getElementById('closeSyncModalBtn').addEventListener('click', closeSyncModal);
       document.getElementById('cancelSyncModalBtn').addEventListener('click', closeSyncModal);
-      syncModal.addEventListener('click', (e) => {
-        if (e.target === syncModal) closeSyncModal();
-      });
+      syncModal.addEventListener('click', (e) => { if (e.target === syncModal) closeSyncModal(); });
 
       document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
         const code = sanitizeRoomCode(roomCodeInput.value || cloudRoomCode);
         roomCodeInput.value = code;
         copyTextSafe(code).then(() => showToast(`Copied room code: ${code}`, 'teal'));
       });
-
       document.getElementById('headerInviteBtn').addEventListener('click', () => copyInviteLink(cloudRoomCode));
       document.getElementById('copyInviteLinkBtn').addEventListener('click', () => copyInviteLink(roomCodeInput.value || cloudRoomCode));
 
@@ -989,71 +1357,242 @@
         }
       });
 
-      document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
-        disconnectCloud(true);
-        showToast('Disconnected — back in Local Mode');
-      });
+      document.getElementById('disconnectCloudBtn').addEventListener('click', () => { disconnectCloud(true); showToast('Disconnected — back in Local Mode'); });
 
-      // Same-browser tab sync
       if (channel) {
         channel.onmessage = (event) => {
           if (event.data && event.data.type === 'SYNC_STATE' && event.data.state) {
-            const currentUser = state.activeUser;
-            const currentFilter = state.filter;
-            state = event.data.state;
-            state.activeUser = currentUser;
-            state.filter = currentFilter;
+            const u = state.activeUser, f = state.filter;
+            state = event.data.state; state.activeUser = u; state.filter = f;
             renderAll();
-            showToast('Synced live update from another tab', 'emerald');
           }
         };
       }
 
-      window.addEventListener('storage', (event) => {
-        if (event.key === STORAGE_KEY && event.newValue) {
-          try {
-            const incoming = JSON.parse(event.newValue);
-            const currentUser = state.activeUser;
-            const currentFilter = state.filter;
-            state = incoming;
-            state.activeUser = currentUser;
-            state.filter = currentFilter;
-            renderAll();
-          } catch (err) {}
+      // Tab & Shared Quiz Listeners
+      document.getElementById('tabLecturesBtn').addEventListener('click', () => { activeTab = 'lectures'; renderTabs(); });
+      document.getElementById('tabQuizBtn').addEventListener('click', () => { activeTab = 'quiz'; renderTabs(); renderQuiz(); if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); });
+
+      // Smart Bulk Parser: supports BOTH (1) Q + "Correct Answer: <text>" flashcards AND (2) A/B/C/D MCQs (EN + AR)
+      function parseBulkQuestions(rawText, defaultTopic) {
+        const lines = (rawText || '').replace(/\r\n?/g, '\n').split('\n');
+        const questions = [];
+        let cur = null;
+
+        const letterMap = {
+          'A': 0, 'B': 1, 'C': 2, 'D': 3,
+          'a': 0, 'b': 1, 'c': 2, 'd': 3,
+          'أ': 0, 'ا': 0, 'ب': 1, 'ج': 2, 'د': 3
+        };
+
+        function flush() {
+          if (!cur || !cur.text) { cur = null; return; }
+          if (cur.options.length >= 2) {
+            let idx = cur.correctIndex;
+            if (idx === null || idx === undefined || idx < 0 || idx >= cur.options.length) idx = 0;
+            questions.push({
+              id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + questions.length,
+              type: 'mcq',
+              topic: defaultTopic || 'General',
+              text: cur.text.trim(),
+              options: cur.options.slice(0, 4).map(o => o.trim()),
+              correctIndex: idx,
+              answers: { alex: null, sam: null },
+              createdAt: Date.now()
+            });
+          } else if (cur.answerText) {
+            questions.push({
+              id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + questions.length,
+              type: 'qa',
+              topic: defaultTopic || 'General',
+              text: cur.text.trim(),
+              answerText: cur.answerText.trim(),
+              answers: { alex: null, sam: null },
+              createdAt: Date.now()
+            });
+          }
+          cur = null;
+        }
+
+        const headerRe = /^\s*(?:part\s*\d+|section\s*\d+|chapter\s*\d+|multiple\s*choice\s*questions|الجزء\s*\d+|القسم\s*\d+)/i;
+        const optRe = /^\s*(\*?)\s*([A-Da-dأابجد])[\)\.\-:]\s*(.+)$/;
+        const ansLetterRe = /^\s*(?:correct\s*answer|answer|ans|الإجابة\s*الصحيحة|الاجابة\s*الصحيحة|الإجابة|الاجابة|الحل)\s*[:\-]\s*([A-Da-dأابجد])\s*$/i;
+        const ansTextRe = /^\s*(?:correct\s*answer|answer|ans|الإجابة\s*الصحيحة|الاجابة\s*الصحيحة|الإجابة|الاجابة|الحل)\s*[:\-]\s*(.+)$/i;
+        const qStartRe = /^\s*(?:Q(?:uestion)?\s*\d*[\.:\)]|\d+[\.:\)]|س(?:ؤال)?\s*\d*[\.:\)]?)\s*(.+)$/i;
+
+        for (let rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          if (/^```|^---+$/.test(line)) continue;
+          if (headerRe.test(line) && !qStartRe.test(line)) continue;
+
+          const ansLetterMatch = line.match(ansLetterRe);
+          if (ansLetterMatch && cur && cur.options.length >= 2) {
+            const mapped = letterMap[ansLetterMatch[1]];
+            if (mapped !== undefined) cur.correctIndex = mapped;
+            continue;
+          }
+
+          const ansTextMatch = line.match(ansTextRe);
+          if (ansTextMatch && cur) {
+            cur.answerText = ansTextMatch[1].replace(/^\*\*|\*\*$/g, '').trim();
+            // If it's a Q&A card with no options, save immediately so next line starts cleanly
+            if (cur.options.length === 0) {
+              flush();
+            }
+            continue;
+          }
+
+          const optMatch = line.match(optRe);
+          if (optMatch && cur) {
+            let text = optMatch[3].trim();
+            let isStarred = optMatch[1] === '*';
+            if (/\*+$/.test(text) || /\(correct\)|✓|✔|✅/i.test(text)) {
+              isStarred = true;
+              text = text.replace(/\*+$/g, '').replace(/\(correct\)|✓|✔|✅/gi, '').trim();
+            }
+            if (isStarred) cur.correctIndex = cur.options.length;
+            if (cur.options.length < 4) cur.options.push(text);
+            continue;
+          }
+
+          const qMatch = line.match(qStartRe);
+          if (qMatch) {
+            flush();
+            cur = { text: qMatch[1].replace(/^\*\*|\*\*$/g, '').trim(), options: [], correctIndex: null, answerText: '' };
+            continue;
+          }
+
+          if (!cur) {
+            cur = { text: line.replace(/^\*\*|\*\*$/g, '').trim(), options: [], correctIndex: null, answerText: '' };
+          } else if (cur.options.length >= 2 || cur.answerText) {
+            flush();
+            cur = { text: line.replace(/^\*\*|\*\*$/g, '').trim(), options: [], correctIndex: null, answerText: '' };
+          } else {
+            cur.text += ' ' + line;
+          }
+        }
+        flush();
+        return questions;
+      }
+
+      document.getElementById('copyQuizPromptBtn').addEventListener('click', () => {
+        const promptText = `Write 5 multiple-choice questions on [TOPIC] formatted exactly like this (no extra commentary):
+
+1. Question text here?
+A) First choice
+B) Second choice
+C) Third choice
+D) Fourth choice
+Answer: B`;
+        copyTextSafe(promptText).then(() => showToast('Prompt copied — paste it into Gemini or NotebookLM!', 'emerald'));
+      });
+
+      document.getElementById('importBulkBtn').addEventListener('click', () => {
+        if (!isAdmin) { showToast('التعديل متاح للأدمن فقط'); return; }
+        const input = document.getElementById('bulkPasteInput');
+        const topic = document.getElementById('bulkTopicInput').value.trim() || 'General';
+        const status = document.getElementById('bulkPasteStatus');
+        const parsed = parseBulkQuestions(input.value, topic);
+        if (parsed.length === 0) {
+          status.className = 'text-xs font-semibold text-rose-600';
+          status.textContent = 'No questions found. Use A) B) C) D) and Answer: B format.';
+          return;
+        }
+        if (!Array.isArray(state.questions)) state.questions = [];
+        state.questions = parsed.concat(state.questions);
+        input.value = '';
+        status.className = 'text-xs font-semibold text-emerald-700';
+        status.textContent = `Imported ${parsed.length} ${parsed.length === 1 ? 'question' : 'questions'}!`;
+        saveState(true); renderAll();
+        showToast(`Imported ${parsed.length} questions live!`, 'emerald');
+      });
+
+      // Quiz Topic Cards Navigation Listeners
+      document.getElementById('topicsGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('button[data-open-topic]');
+        if (!card) return;
+        selectedTopic = card.dataset.openTopic;
+        const tInput = document.getElementById('bulkTopicInput');
+        if (tInput) tInput.value = selectedTopic;
+        renderQuiz();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      });
+
+      document.getElementById('backToTopicsBtn').addEventListener('click', () => {
+        selectedTopic = null;
+        const tInput = document.getElementById('bulkTopicInput');
+        if (tInput) tInput.value = '';
+        renderQuiz();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      });
+
+      document.getElementById('questionsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-q-action]');
+        if (!btn) return;
+        const action = btn.dataset.qAction;
+        const qid = btn.dataset.qid;
+        if (!Array.isArray(state.questions)) return;
+
+        if (action === 'delete') {
+          if (!isAdmin) { showToast('التعديل متاح للأدمن فقط'); return; }
+          state.questions = state.questions.filter(q => q.id !== qid);
+          saveState(true); renderAll();
+          showToast('Question removed');
+        } else if (action === 'reveal') {
+          if (revealedIds.has(qid)) revealedIds.delete(qid);
+          else revealedIds.add(qid);
+          renderQuiz();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        } else if (action === 'mark') {
+          const q = state.questions.find(item => item.id === qid);
+          if (!q) return;
+          if (!q.answers) q.answers = { alex: null, sam: null };
+          const mark = btn.dataset.mark === 'got' ? 'got' : 'review';
+          const me = state.activeUser;
+          const prevBothGot = q.answers.alex === 'got' && q.answers.sam === 'got';
+          q.answers[me] = mark;
+          saveState(true); renderAll();
+          if (mark === 'got' && !prevBothGot && q.answers.alex === 'got' && q.answers.sam === 'got') {
+            celebrateBothDone();
+            showToast('محمد وهاجر mastered this card!', 'emerald');
+          }
+        } else if (action === 'answer') {
+          const q = state.questions.find(item => item.id === qid);
+          if (!q) return;
+          const optIdx = parseInt(btn.dataset.opt, 10);
+          if (!q.answers) q.answers = { alex: null, sam: null };
+          const me = state.activeUser;
+          const prevBothCorrect = q.answers.alex === q.correctIndex && q.answers.sam === q.correctIndex;
+          q.answers[me] = optIdx;
+          saveState(true); renderAll();
+          if (optIdx === q.correctIndex) {
+            if (!prevBothCorrect && q.answers.alex === q.correctIndex && q.answers.sam === q.correctIndex) {
+              celebrateBothDone();
+              showToast('محمد وهاجر got it right!', 'emerald');
+            } else {
+              showToast('Correct answer!', 'emerald');
+            }
+          } else {
+            showToast('Not quite — check the highlighted answer');
+          }
         }
       });
 
-      // Initial render + automatic Cloud Sync connection
       renderAll();
 
       (function initCloudSync() {
         let savedCloud = null;
-        try {
-          const savedCloudRaw = localStorage.getItem(CLOUD_CONFIG_KEY);
-          savedCloud = savedCloudRaw ? JSON.parse(savedCloudRaw) : null;
-        } catch (err) {
-          savedCloud = null;
-        }
-
+        try { const raw = localStorage.getItem(CLOUD_CONFIG_KEY); savedCloud = raw ? JSON.parse(raw) : null; } catch (e) {}
         const urlRoom = getRoomFromUrl();
-        const activeConfig = (savedCloud && savedCloud.config && savedCloud.config.apiKey && savedCloud.config.projectId)
-          ? savedCloud.config
-          : DEFAULT_FIREBASE_CONFIG;
-        const activeRoom = urlRoom || (savedCloud && savedCloud.roomCode) || 'STUDY-101';
-
+        const activeConfig = (savedCloud && savedCloud.config && savedCloud.config.apiKey && savedCloud.config.projectId) ? savedCloud.config : DEFAULT_FIREBASE_CONFIG;
+        const activeRoom = urlRoom || (savedCloud && savedCloud.roomCode) || 'NURSING-2027';
         cloudRoomCode = sanitizeRoomCode(activeRoom);
         roomCodeInput.value = cloudRoomCode;
         firebaseConfigInput.value = JSON.stringify(activeConfig, null, 2);
-
-        try {
-          if (activeConfig && activeConfig.apiKey && activeConfig.projectId) {
-            connectCloud(activeConfig, cloudRoomCode, false);
-          }
-        } catch (err) {
-          console.warn('Auto-connect failed:', err);
-          lastCloudError = (err && err.message) ? err.message : String(err || 'Auto-connect failed');
-          cloudStatus = 'error';
-          updateSyncUI();
+        try { connectCloud(activeConfig, cloudRoomCode, false); } catch (err) {
+          lastCloudError = (err && err.message) ? err.message : String(err);
+          cloudStatus = 'error'; updateSyncUI();
         }
       })();
     })();
