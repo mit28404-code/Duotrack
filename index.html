@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuoTrack — Real-Time Lecture Tracker (v2.17)</title>
+  <title>DuoTrack — متابعة المحاضرات والأسئلة (v2.23)</title>
+  <meta name="theme-color" content="#3d348b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DuoTrack" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" sizes="180x180" href="data:image/png;base64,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" />
+  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIkR1b1RyYWNrIOKAlCDZhdiq2KfYqNi52Kkg2KfZhNmF2K3Yp9i22LHYp9iqIiwgInNob3J0X25hbWUiOiAiRHVvVHJhY2siLCAic3RhcnRfdXJsIjogIi4iLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgImJhY2tncm91bmRfY29sb3IiOiAiI2Y2ZjZmYiIsICJ0aGVtZV9jb2xvciI6ICIjM2QzNDhiIiwgImljb25zIjogW3sic3JjIjogImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBTFFBQUFDMENBWUFBQUE5elFZeUFBQVFIMGxFUVZSNDJ1M2RXWE1WeHhVSDhQKzU0WFBFbjhBVEo3SHpFQ094Q2duRUlnRUMyVWhDQzlyQWdNbERxdXh5T1ZWMnF1eHluRW9NQXJSY0xVakNDeUJXQ1NTeEMvQ1NWQ1hPVlBrNUQ4NUxQb0h6Tm5tWU8zZDZ0cnRwNXQ3dW5uTWViRUNqbWJrOVB4MmQ2ZW5wcHJwWC8yVEJFNVQvSDRsL0J3RHkvd3Q1dnh5eXJlZHJGRHlPdlpuN2hhWDNUeHJ3eGU0UHo1dnU0Y2gzdXVUZm83QTc0WHg5eHdtZWsrZURSQjZIZkcwVThzbDk1eFRjMXQzTWR3eFBtd1RiM24vMm9XMVBnU3NVMkRhL2RWaWJoSjBUdWQ4MWY3d2xjSDA2TDk0eUVkTDIzbzlSNkRqa2E3cGcyMU9JenpCejVBVmRPOHhoa0JtelhKaWRDRU1OQUoyanQ4MWFZZ1lnZ3E0TjVtaklJNmIzbkJpekRKakZFNTBmM2hkNjdicEc3NWkxd0N5QWxnZXpEZG4vQThhWVpjTXNIbTF1ZUcvZ09uYU4zVEdyalJrQU1veVpNYThITTBnc05keVlIZHhqVkJzemdVQjFyMzVxVlJQejB2dW5Da0JtektwaDltODlPN1FuY0gyUGppK1oxY0JzWjJqR3pKaGp3Z3dDdXNZV0E5bjYwa0N6VVEzTUlJRHFYL3ZVcWdYbTVnOUhUSXJzTG1UTUttTDJIMmQyY0xmaHpkUjN6U1F4QXdEVnYvWm5LMG5NZC84UXpNcU1XWC9Nem5IYzdPeEc5OFE5TXduTUFDSERtQmx6VXBqRnJDekdUUDlPSXduTWJvYXVBdWJtRDg2Wm9SZU9NV3VMMlY4enovVHY4cGpvemk2YnNXSzJid29aTTJOT0hqTkFnVkpqNWxpVEVTZG1VSzdrWU15TU9Xbk1VZlh6dElNNkJzd0FrR0hNakxsYW1KMS83TWt1KzFBM0duRmd0dnVoR1ROanJpSm01MTk2c2l0ZTFIMk54bm94QXdCdCtzMWZyRGd4TjM5d3pveThjSXlaTVllMHZZaTVkK3ErV1NsbXU5dU9NVFBtR21JbUVIb25WL09JcDNvYmpFb3hFOEh0aDJiTWpMbVdnL1BGekR6VjIyQlVnamxmUXpObXhsenJOMDM4cUNkN3R4dmxZczcxY2pCbXhseDd6RTcwVFQxd1VmZHNOOHJCSFByb216RXo1bHBoZHI3V055MmkzbWFVaXRudHRsdkgyQXpHekpqanhPemZIUUJrZTdZWnBXQzJRWE0vTTJPV0RqT2hiL3FocC9zdTI3M1ZLSWFaU0N3NUdETmpsZ1N6ODk5ak00OENxQXRoZGtzT3hzeVlKY1BzYk90SFBYRjBpMUhvT21VS1lmYTNIV05tek5YRTdNU3htY2RtMkxVSWE1Tk1xYTlOTVdiR1hBdk1UczNjZjhsRlBYRjBzeEhWSnBtU1gyaGx6SXk1UnBqRHdrSHRiNU5NS1pqNXRTbkdYSHZNaFA1TFR6eWx4M2pYSnNQL09UUEJDK2ZkTVdObXpESmdkbUpnOXFrWjNTYkN6RWxoTXhveFpzWXNFMmJuWEVYVTQxMzFocmpIVEJUbU1IYU1tVEhYR25OWWpIZlc1OGQ4WktJdzg0eEdqRmxleklTQnVUVlA2VEhXV1dma2JncUQ4aGt6WTVZWnMvUGxRUi9xZk1rUk5VY3pZMmJNc21LbWtLSjRyR09qa1luT3pveVpNY3VQZVhEK21mY2R4SitXNldYR3pKaVZ6TXpDdVk5MWJEU0VmbWd1TXhpenVwakY3OGg0c3pOalpzeHFZaDY2L01MMFpXakd6SmdWemN5aWhaK1c2V1ZlT28weDY0QVpBSDcyN2I4di9KY3hNMllkTUZQK3JXL0d6Smcxd0d6WDBJeVpNV3VDR2VTZmFJWXhKNFo1NFhZTFkwNFlNMENnN1JzdldvdzVPY3d1WkRjTzdMdkZtQlBBREVBQXpaaGp4WHo5VGl1S3hjRjl0eGx6akpoZDBJdzVOc3lsUUE3QWJybkRtR1BBYklPdUc3VVk4L294VndMWkgyMHRpNHg1UFppSlhOQ011VExNY1VBT3dHNWRZc3dWWU01bmFNWmNQdWJyZC9ZajZUaTBmNGt4bDRFWkFLaWhidFJpektWaHZyR1lQT0pvM0hjWmN3bDkvTlJRTjJZeDVzS1lieXdlZ0N4eCtNQTl4bHpnT05SUVAyWXg1bkRNTWtFT3dsNW16Q0hIeVlGbXpDSm1tU0g3by8zZ0NtTjJNQU9naHZweGl6SG5hdVFsZFNBSFlMZXRwaDV6cnVRWXQ5S08rY2JTUWVnU2I3VGRUeTFtQUtBZDllTldXakhmMUFoeUFQYWgrNm5EYklQZU5HNmxEYlBPa1AzeDVxRUhxY0VNQW1qSHBna3JMWmpUQkRrQSsvQkQ3VEVENUFXdEsrYWJTMjNnc09QSTRVZjZZb2FRb1hYRWZQTXVRNDZFM2Y1WU84eHdRT3VHbVNHWEhoMXZQTkVHTXdCUTQ2YXNwUXZtVzNjUHNkQjF3VlliTTBDZ3hzMVpTMlhNakRqKzZIenpxWktZUVhCQXE0ZjUxajJHbkR6c05hVXcyeVhINWtsTEpjeTM3aDFtYVZXT3JpUFAxTUJzbHh3NTBKSmpac2dTd081NExqVm1OME5MakpraHl4ZEhPMTVJaWRrR3ZXWFNraEh6YllZc1Arek9yNlhDREFLb2FjdVVKUlBtMjh2dExFV3g2Tzc4V2dyTUFQbEFjODNNVVM1a1NUSnpmZzk1ME56UHpGRkdxU0ZUbWVFeDE3Umx5dUxIMlJ5cTFzeitseldvYWV1MEpUdG04ZVRUUEFTMGRwQmZTTmViRWZvYUhaRU5tbCtiNHZqZlNuQkJ0TUc1WjFKMnpVVmhCb0NNcWkrMHR1NWVRT3Z1QlphWVpDaUdHUUEycUQ0SlRPdnU2MVdkbml1Rm9wWEJEQkEycUl6WlAzSGkvajAzQUNDUkNSUjFEZWR4OW5obklkSnFZTFl6dElhVGpSL1lleE1BUW1mUDU4aEJQdkk4K010WmNjeEV5R1ZvVFJmb3NXRVRGbTd2WThGNXlNOFFPV291VkxVNm1QTTF0TzZyVFRscm1seTd0VGZsa0tFMVpvQ3dJVTFMcHpscm1xUUp0Z3U1QUdZcTVmWlFmc3k1REowT3pPSTVPV3VhWEwyNUp5V1FpMkVtTFRBRHp1TDFLY0NjbmRrVFdHMnFyV1VSYmEyTFdrSHVmSE10RlBQWmtkZTF4NXpyNVVoSlpnYVFuZDROQU9qdldmUnM2NnhwY3VWR3M5S1F3OXJrN01qR1lQdjYycE0wd1V4RWJzbVJodVdHblpod1lQY3VlYloyMWpTNWNuMlhjcEQ5YlNKQ0RuVEVsWUE1Q3BuTW1QTTFkSm93ZTJCUDJSbDVvUGV1NXppSDl0OEZBS2xoUjAwMUVBNDVIQ2dWYXlQRk1BUEFoblF0QkI4ZTQxTTIzSUcrZTU3ajJPdVpBRjh0N0pRTWN2QTZGWVZjTG1hb2h6bjAwWGZhTUh0Z1Q5cHdCNDh0ZTQ1eCtNQnlEbmFUQkpDOW4rcmMrYm95OWxJT1ppaUhPWGRUbUFiTVZCYWVzV3hURHZhS1o1ZmllaVpmWG10TUhIR2g2Ym5LZ3h6eW82QWhab2lQdnJYR1RKV0JHc3ZhYUlmNlZ3TG41S3hwOHNYVkhRbEJSaWptU2lFWHdrd0ZHa2dsekxtYlFzWmNMRVluSE5pcmdjL3VyR255eGRXR0dDRUhNWjg3WHgvUFQ0dkdtQWxpdDUzV21Da1dDNk1UZGpZZUhyZ2ZhRkJuVFpQUHIyeGZKMlF2NXRnZ0Y4SmNVdlBJajludHR0TWNNeUhldURqZWtJUDlJSEJPenBvbW4zKzFyVGprOXNlUms0M0hDam1VWitsUEMxWEJiSGZiTWVaMXdMYXo4ZkhCaDRIemNkWTBDWU45cFAxeDVNejVJeGVTaGF3elpvaFBDclhHVE1rQ3VUQm1vejArOUNnQXgxblQ1UEtYV3dzdUF6RnlZVk5WdXY5MHhwd3ZPZlRIVEZYQmNtRjBheDYydno2Tndsd3R5T1ZqaG5LWUJkQ01PUW5ZSjRZZisxc2pmKzdWaEJ6OEpWeXM3UU5uclFSbUVydnRHSFA4Y2Y3aWxoenNKL2tMV2pQSVpXS0dncGp6ajc0WmM5S3dOMHR5SnVWZ2huS1lBU0NUQnN4RTh1Q1dKWFRFREhMZVdHSE1LY2RNV21BR2dBeGpac3pSMVpsYW1BRkNKaDJZR1hhaHRpODYwWXdpbUFuQ1M3S01PWFc4dy91WkMyd3JPMmE3NUdETWpGa1R6Q0J5cHRQVkd6T1gwdW5BRFBnZmZXdUxtZkpqbVowaG9HbUszNTM1ZTJITVJZcG9WVEFMb1BYR0xNYlF3SDBRM0NHZzZZQmNESE9CUWY0S1ljNkJUZzltOFg1aGVPQUJBSGNJcUw2UWkyTW1UVERiYjZ5a0VMUFlTTU9ERC9KSGNZYUJxaGhuM3Y1YkNWMXpwV01PbGg3eVl3WUJ0SGZuVjFaYU1VYzFxRE5hVGlYSWxXSWVPZnhhMFdPY3ZQb1BKVEFET2RDTU9ieVJ6bzl1VVFKeWtwaEYxTEpqQmdEYXQvT0t4WmdMdnp6cURBT1ZBL0ozSmJkOVhKaWRPSFh0bjFKajlzMmN4SmpETUFPVUg4ODhVc05ob0dkT2Y1ZkFYSE9WaHB5WTdReTk2NHJGbUtNeGg5V04xUnlrZitiMGR5VzJTZW1ZSzhuT2JwYitYbHJNdVptVEdITTVtQUhncmVOcmlVODE4UGJwYnhPY24zbWQrVmxTek42SlpoaHpTWmpGU1dCT25sakRlcWZuQ29OY3FOZHAvWmhKVzh4QWZuNW94bHd1Wm5IYmt5ZWVsVDQvY3dIRTRlZVV6SlMyY2RUUXNtRUc0S3lDeFpncnhldy8xMU52UFllNHBrbEJ5S2UrcWNuU2FicGlCZ0JxMlhYTllzenhZQTYyQ2ZEWnVkZkRJUmM5cDJRbkd6OTM2TmRsVXo2OThDK3BNY1AvNkpzeHg0c1pJSncrK1RWQXdHZG5mNHZUcDc2Ulo3bmhkZDhZeW9jWkJGQkw4eldMTVNlRDJmODVaVnM3KzF6YnJ5ckt6dEppaHZEV04yTk9GMmJBTzBaREI4eDJEZDI4WURIbTlHSDJmL2F6QjMrcFpNM3MzWnhBcmMwTEZtTk9OMmJQSjVDOG43a1FaZ0RJTUdiR3JBdm0zTXhKakpreDY0SFpPOUVNWTJiTWltTVdlamtZTTJOV0h6TWMwSXlaTWV1QUdZaGFOQ2dsbUxQZDhyNWl0ZDV3K3BqVGhCbEVvUDE3YmxocHc1enQzb3EwaEFxdlRjV0ZHWUFJV24vTWFZSWNoUDI5OXBnQmNjSnp4cXgxbkQzNGl2YVljNkFaczJ5eDQ3MVBFdG52WndkZTBSb3pnWnduaFl4Wk5zekpvZjZGdHBqemE2em8zWnVoYm1aT0NyV3VtQUVndzcwWjhwWVpxMy84ZmVKWldpZk1BQ0V6Zjd6RjBETXpFMk11bnFlMXdwenY1WmcvM21Md1E1TjBZZjdyZmtNN3pCODN2V1Jrd25PYVRvK3o1ZTJScUYxbWhuYVloVzQ3TythSDl4bU11WHFvYTQ0WmVtSCt1T2tsd3dPYU1hOFBjcW1vZDd6M0NXT09HYk80VmFiejRpM1QrY3ZjOEY1REQ4eTF1U0VzaGpvS2NpMHdJd0tPaXBnL3ltWG5rQXdOekEzdE5SaHo1WGlqTXJBc1dWbG56RG5RaE03UjIyYjREUU5qam9waUdJdVZJNHc1aGpMRHQrMDdLeithbVRBRHMwTjdETlVINXcvTVBwVUN0YXlZejl6OFFYbk1IelgrM1BCL2UzNjBYZGZvSFUrV25oM2NiYWlLdVpwUkxrNHBNbk9nNWRUSC9PN3FqMmErNUhBMjd4cTdZd1ovSzZtTGVXQjJyV3FvUzRFcUMyWW5PK3RRWm9pWUFYR3Q3OXlCdXNZV3piQXNyZkk3Z0RKa2E4N004V0VXczdPSTJlM2xLTEE4N3FXQlprTmx6SU56YXpWRDdmeFpKc3huYnY2Z0RlWXdDNkV6SngwZFh6SzlxSGNaS21KMjlqZzQ5NnptcUJsei9KanQ3T3g5MnoxeTVpUS9hdFduR2hpY2Z5NzF6U0pqTHIxbWpzSk1JRkJiNjVKVjZBYlF5YzRBMEQxeHoxUVJzMytXaTlHT2pVaEw2SElER0t5Ymc1amRHcnBBYjRZWU0vMDdEZFV4Z3doRGwxOWc2UElMN1NIcmlEbmcwM2RPMU5hNlpCWHJtc3REemtWUGR0bFVGWFAwT2ZHTVJpcGdmbmYxUDJZVVpnRElsTkxQN0NrMUFFd2ZheklZTTJPV0RUUElNL3RvNGE2NTdueFdkbEEzR295Wk1jdUVXYWloUyt0bjd2R2hac3lNT2VuZWpISXc1MENYOTlDa0o3dVMzL2wwWDZQQm1CbHozSmk5UFJxbFl5Wnh3dk55K3BsN0psM1VVMzA3RE1iTW1HWEFuQzg1S25sbzBqdTU2cUx1YlRBWU0yT3VOZVpjTDBmNW1KM29uYnJ2UWMyWUdYTXRNWWMrK2k3M29ZbUllckozdThHWUdYT3RNQU1FT254ZzJhb1VzN2pqeWQ3dG5tNld2dW1ISm1ObXpFbDB6UlZxKzB3Y21HM0FEenhkZXBNOTJ3ekd6SmlyaWRsZEJTdW1zUmw5MHc4OXFMUGRXdzNHekppcmhkbk8wREVQTkRvV2lwb3hNK2JrTVlQRVY3QmlISnR4Yk9hUkQvVVdnekV6NXFReEF3QzFIMXl4RXB5Zk9mQzZUUCtsSnlaalRoZm1zTmVta3NDY3V5bE1idFJjLzZYSGdiRWZFMGMzRzR5Wk1TZUJHU0JRKzhGVnF4cWo1aWFPYnZaOHNJSFpweVpqVGhmbVFtK2F4SUlaQUxXM3JWcEpZeGF6cy8rbmRXQnV6V1RNZW1FT3o4ckpZdzVmTkNqWjZia0NKY2g0WjczQm1CbHpISmdCZ041b3UyOVZBN04vMi9HdStzQUhINXgvWmpKbVBXWUJkU0VIMno0cHpCQ0hqMVo3Q0toVGFvZ3gxbEZuTUdiR1hDbG1OMFBYY0R6eldHZGR5RXc0d05EbEZ5WmpsaHZ6eHlHUWE0blpCbjNvZ1ZVcnpPTEpqM1ZzaklUTm1PWENIQVg1blpVZnpkQTJxUlptSXZ3Zm1IaXVSTHJaaWtBQUFBQUFTVVZPUks1Q1lJST0iLCAic2l6ZXMiOiAiMTgweDE4MCIsICJ0eXBlIjogImltYWdlL3BuZyIsICJwdXJwb3NlIjogImFueSBtYXNrYWJsZSJ9XX0=" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -11,10 +19,88 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Default Palette: #3d348b (Deep Indigo), #7678ed (Soft Indigo), #f7b801 (Amber Gold) */
+    body:not(.theme-pink) {
+      background-color: #f6f6fb !important;
+      color: #262052 !important;
+    }
+    body:not(.theme-pink) #heroProgressCard {
+      background-image: linear-gradient(135deg, #3d348b 0%, #2d266b 55%, #5147b5 100%) !important;
+      box-shadow: 0 12px 28px -8px rgba(61, 52, 139, 0.35) !important;
+    }
+    body:not(.theme-pink) .hero-ring {
+      border-color: rgba(247, 184, 1, 0.28) !important;
+    }
+    body:not(.theme-pink) .bg-violet-600 { background-color: #7678ed !important; }
+    body:not(.theme-pink) .hover\:bg-violet-700:hover { background-color: #3d348b !important; }
+    body:not(.theme-pink) .bg-violet-50 { background-color: #efeefe !important; }
+    body:not(.theme-pink) .bg-violet-50\/70 { background-color: rgba(239, 238, 254, 0.85) !important; }
+    body:not(.theme-pink) .bg-violet-100 { background-color: #e2e2fc !important; }
+    body:not(.theme-pink) .hover\:bg-violet-100:hover,
+    body:not(.theme-pink) .hover\:bg-violet-100\/70:hover { background-color: #d6d7fb !important; }
+    body:not(.theme-pink) .hover\:bg-violet-50:hover,
+    body:not(.theme-pink) .hover\:bg-violet-50\/60:hover { background-color: #f2f2fe !important; }
+    body:not(.theme-pink) .text-violet-600 { color: #3d348b !important; }
+    body:not(.theme-pink) .text-violet-700 { color: #3d348b !important; }
+    body:not(.theme-pink) .text-violet-800 { color: #2d266b !important; }
+    body:not(.theme-pink) .text-violet-300 { color: #f7b801 !important; }
+    body:not(.theme-pink) .border-violet-200 { border-color: #d2d3f9 !important; }
+    body:not(.theme-pink) .hover\:border-violet-300:hover { border-color: #7678ed !important; }
+    body:not(.theme-pink) .shadow-violet-200 { --tw-shadow-color: rgba(118, 120, 237, 0.35) !important; }
+    body:not(.theme-pink) .bg-violet-400 { background-color: #f7b801 !important; }
+    body:not(.theme-pink) .bg-amber-500 { background-color: #f7b801 !important; color: #262052 !important; border-color: #f7b801 !important; }
+    body:not(.theme-pink) .bg-amber-50 { background-color: #fff8e1 !important; }
+    body:not(.theme-pink) .text-amber-700 { color: #9a7000 !important; }
+    body:not(.theme-pink) .border-amber-200 { border-color: #fde394 !important; }
+    body:not(.theme-pink) .hover\:border-amber-300:hover { border-color: #f7b801 !important; }
+    body:not(.theme-pink) .hover\:bg-amber-50:hover { background-color: #fff5d1 !important; }
+    body:not(.theme-pink) .ring-violet-200 { --tw-ring-color: #7678ed !important; }
+    body:not(.theme-pink) #quizCountBadge { background-color: #f7b801 !important; color: #262052 !important; }
+    body:not(.theme-pink) #tabLecturesBtn.bg-violet-600,
+    body:not(.theme-pink) #tabQuizBtn.bg-violet-600 { background-color: #3d348b !important; }
+
+    /* Calm Pastel Pink Mode */
+    body.theme-pink {
+      background-color: #fdf2f6 !important;
+      color: #3f1d2e !important;
+    }
+    body.theme-pink #heroProgressCard {
+      background-image: linear-gradient(135deg, #632744 0%, #4b1d34 52%, #763051 100%) !important;
+    }
+    body.theme-pink .hero-ring {
+      border-color: rgba(251, 207, 232, 0.28) !important;
+    }
+    body.theme-pink .bg-violet-600 { background-color: #d15b88 !important; }
+    body.theme-pink .hover\:bg-violet-700:hover { background-color: #bc4b77 !important; }
+    body.theme-pink .bg-violet-50 { background-color: #fceef3 !important; }
+    body.theme-pink .bg-violet-50\/70 { background-color: rgba(252, 238, 243, 0.85) !important; }
+    body.theme-pink .bg-violet-100 { background-color: #fadce7 !important; }
+    body.theme-pink .hover\:bg-violet-100:hover,
+    body.theme-pink .hover\:bg-violet-100\/70:hover { background-color: #f7d0df !important; }
+    body.theme-pink .hover\:bg-violet-50:hover,
+    body.theme-pink .hover\:bg-violet-50\/60:hover { background-color: #fdf2f6 !important; }
+    body.theme-pink .text-violet-600 { color: #b84472 !important; }
+    body.theme-pink .text-violet-700 { color: #9f355f !important; }
+    body.theme-pink .text-violet-800 { color: #8a2c51 !important; }
+    body.theme-pink .border-violet-200 { border-color: #f4ccdc !important; }
+    body.theme-pink .hover\:border-violet-300:hover { border-color: #e9a8c3 !important; }
+    body.theme-pink .shadow-violet-200 { --tw-shadow-color: #f8d4e3 !important; }
+    body.theme-pink .bg-violet-400 { background-color: #f4a4c4 !important; }
+    body.theme-pink .bg-\[\#F5F5F5\] { background-color: #fbf0f4 !important; border-color: #f3d5e1 !important; }
+    body.theme-pink .border-slate-200 { border-color: #f2dce5 !important; }
+    body.theme-pink .border-slate-100 { border-color: #f8e9ef !important; }
+    body.theme-pink .text-violet-300 { color: #fbcfe8 !important; }
+    body.theme-pink .ring-violet-200 { --tw-ring-color: #f4ccdc !important; }
+    body.theme-pink #pinkModeToggleBtn {
+      background-color: #d15b88 !important;
+      color: #ffffff !important;
+      border-color: #d15b88 !important;
     }
 
     @keyframes pulseDot {
@@ -78,100 +164,76 @@
             </button>
             <button id="headerInviteBtn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition cursor-pointer">
               <i data-lucide="link" class="w-3 h-3"></i>
-              Copy Invite Link
+              نسخ رابط الدعوة
             </button>
             <button id="adminToggleBtn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition cursor-pointer">
               <i id="adminToggleIcon" data-lucide="lock" class="w-3 h-3"></i>
-              <span id="adminToggleText">Guest View</span>
+              <span id="adminToggleText">حساب هاجر</span>
             </button>
           </div>
-          <p class="text-sm text-slate-500">Shared lecture tracker for two study partners · <span class="text-xs font-semibold text-violet-600">v2.17</span></p>
+          <p class="text-sm text-slate-500">متابعة المحاضرات والأسئلة · <span class="text-xs font-semibold text-violet-600">v2.23</span></p>
         </div>
       </div>
 
-      <!-- Active User Switcher -->
-      <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm self-start sm:self-auto" role="group" aria-label="Switch active user">
-        <span class="text-xs font-medium text-slate-400 pl-2 pr-1">Viewing as:</span>
-        <button id="switchAlex" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer">
-          <span class="w-5 h-5 rounded-full bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center">م</span>
-          محمد
+      <!-- Account Badge + Pink Mode Toggle -->
+      <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+        <button id="pinkModeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-pink-50 hover:border-pink-200 shadow-sm transition cursor-pointer">
+          <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+          <span id="pinkModeLabel">بينك مود</span>
         </button>
-        <button id="switchSam" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer">
-          <span class="w-5 h-5 rounded-full bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center">هـ</span>
-          هاجر
-        </button>
+        <div id="activeAccountBadge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-sm font-bold bg-teal-50 text-teal-700 border border-teal-200 shadow-sm">
+          <span id="activeAccountAvatar" class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center">هـ</span>
+          <span id="activeAccountName">هاجر</span>
+        </div>
       </div>
     </header>
 
     <!-- Dark Indigo Shared Progress Hero Card (Figma color theme!) -->
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#231542] via-[#1c1235] to-[#2c1a52] text-white p-5 sm:p-6 shadow-lg shadow-violet-950/15 mb-6">
+    <section id="heroProgressCard" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#231542] via-[#1c1235] to-[#2c1a52] text-white p-5 sm:p-6 shadow-lg shadow-violet-950/15 mb-6">
       <!-- Subtle concentric rings on the right -->
-      <div class="pointer-events-none absolute -right-16 top-1/2 -translate-y-1/2 w-64 h-64 rounded-full border border-violet-400/20"></div>
-      <div class="pointer-events-none absolute -right-6 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full border border-violet-400/25"></div>
-      <div class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-violet-300/25"></div>
+      <div class="hero-ring pointer-events-none absolute -left-16 top-1/2 -translate-y-1/2 w-64 h-64 rounded-full border border-violet-400/20"></div>
+      <div class="hero-ring pointer-events-none absolute -left-6 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full border border-violet-400/25"></div>
+      <div class="hero-ring pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-violet-300/25"></div>
 
-      <div class="relative z-10">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-violet-300 mb-1">Shared Progress</p>
-            <h2 id="overallHeading" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">0% Complete</h2>
-          </div>
-          <div class="flex items-center gap-4 text-sm">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>
-              <span class="text-violet-100/90">محمد: <strong id="alexCount" class="text-white tabular-nums">0/0</strong></span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
-              <span class="text-violet-100/90">هاجر: <strong id="samCount" class="text-white tabular-nums">0/0</strong></span>
-            </div>
-          </div>
+      <div class="relative z-10 space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <p class="text-xs font-bold tracking-wide text-violet-300">التقدم في كل مادة</p>
         </div>
 
-        <!-- Animated Combined Bar -->
-        <div class="w-full h-3.5 bg-white/15 rounded-full overflow-hidden mb-4">
-          <div id="overallBar" class="h-full rounded-full progress-fill bg-gradient-to-r from-violet-400 to-fuchsia-400" style="width: 0%;"></div>
-        </div>
-
-        <!-- Individual mini bars inside the dark card -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
-            <span class="w-7 h-7 rounded-full bg-violet-500/30 text-violet-100 border border-violet-300/30 text-xs font-bold flex items-center justify-center shrink-0">A</span>
-            <div class="flex-1 min-w-0">
-              <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-violet-100">تقدّم محمد</span>
-                <span id="alexPct" class="font-semibold text-violet-200 tabular-nums">0%</span>
-              </div>
-              <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
-                <div id="alexBar" class="h-full bg-violet-400 rounded-full progress-fill" style="width: 0%;"></div>
-              </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- محمد Box -->
+          <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-violet-500/40 text-white border border-violet-300/40 text-xs font-extrabold flex items-center justify-center shrink-0">م</span>
+              <h2 class="text-base font-extrabold text-white">محمد</h2>
             </div>
+            <div id="heroBreakdownAlex" class="space-y-2.5"></div>
           </div>
-          <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
-            <span class="w-7 h-7 rounded-full bg-teal-500/30 text-teal-100 border border-teal-300/30 text-xs font-bold flex items-center justify-center shrink-0">S</span>
-            <div class="flex-1 min-w-0">
-              <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-violet-100">تقدّم هاجر</span>
-                <span id="samPct" class="font-semibold text-teal-200 tabular-nums">0%</span>
-              </div>
-              <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
-                <div id="samBar" class="h-full bg-teal-400 rounded-full progress-fill" style="width: 0%;"></div>
-              </div>
+
+          <!-- هاجر Box -->
+          <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-teal-500/40 text-white border border-teal-300/40 text-xs font-extrabold flex items-center justify-center shrink-0">هـ</span>
+              <h2 class="text-base font-extrabold text-white">هاجر</h2>
             </div>
+            <div id="heroBreakdownSam" class="space-y-2.5"></div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Exam Dates & Live Countdown -->
+    <section id="examCountdownSection" class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3"></section>
+
     <!-- Section Tabs: Lectures / Shared Quiz -->
     <div class="flex items-center gap-2 mb-5 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm w-fit">
       <button id="tabLecturesBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-violet-600 text-white shadow-xs">
         <i data-lucide="book-open" class="w-4 h-4"></i>
-        Lectures
+        المحاضرات
       </button>
       <button id="tabQuizBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
         <i data-lucide="help-circle" class="w-4 h-4"></i>
-        Shared Quiz
+        الأسئلة
         <span id="quizCountBadge" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-700 tabular-nums">0</span>
       </button>
     </div>
@@ -183,13 +245,13 @@
         <form id="addLectureForm" class="hidden bg-[#F5F5F5] rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
           <div class="flex items-center gap-2 mb-3">
             <i data-lucide="plus-circle" class="w-4 h-4 text-violet-600"></i>
-            <h3 class="text-sm font-semibold text-slate-900">Add a New Lecture</h3>
+            <h3 class="text-sm font-semibold text-slate-900">إضافة محاضرة جديدة</h3>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <input
               id="lectureCourse"
               type="text"
-              placeholder="Course (e.g. Biology 101)"
+              placeholder="اسم المادة (مثلاً Geriatric Nursing)"
               maxlength="40"
               class="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-sm transition"
               required
@@ -197,7 +259,7 @@
             <input
               id="lectureTitle"
               type="text"
-              placeholder="Lecture title (e.g. Cell Division)"
+              placeholder="اسم المحاضرة"
               maxlength="80"
               class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none text-sm transition"
               required
@@ -207,7 +269,7 @@
               class="sm:col-span-3 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
             >
               <i data-lucide="plus" class="w-4 h-4"></i>
-              Add
+              إضافة
             </button>
           </div>
         </form>
@@ -216,11 +278,11 @@
         <div id="courseDetailHeader" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-3 min-w-0">
             <button id="backToCoursesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              All Courses
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              كل المواد
             </button>
             <div class="min-w-0">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-600">Course</p>
+              <p class="text-[11px] font-semibold text-violet-600">المادة</p>
               <h3 id="selectedCourseHeading" class="text-lg font-extrabold text-slate-900 truncate">Course Name</h3>
             </div>
           </div>
@@ -230,9 +292,10 @@
         <!-- Filter Pills (shown when inside a course card) -->
         <div id="lectureFilterBar" class="hidden flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Filter lectures">
-            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">All</button>
-            <button type="button" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">In Progress</button>
-            <button type="button" data-filter="both" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">Both Done</button>
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">الكل</button>
+            <button type="button" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">لسه</button>
+            <button type="button" data-filter="both" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">الاثنين خلصوا</button>
+            <button type="button" data-filter="review" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">المراجعة</button>
           </div>
           <span id="lectureCountLabel" class="text-xs font-medium text-slate-500">0 lectures</span>
         </div>
@@ -250,7 +313,7 @@
       <!-- Score Summary Strip -->
       <section class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-violet-600 mb-0.5">Live Quiz Score</p>
+          <p class="text-xs font-semibold text-violet-600 mb-0.5">نتيجة الأسئلة المباشرة</p>
           <h3 id="quizSummaryHeading" class="text-lg font-bold text-slate-900 tabular-nums">0 questions ready</h3>
         </div>
         <div class="flex items-center gap-3 flex-wrap">
@@ -265,20 +328,33 @@
         </div>
       </section>
 
-      <!-- Quick Bulk Paste from Gemini / NotebookLM (Admin only) -->
+      <!-- Quiz Drill-Down Header (shown inside a Course or Lecture) -->
+      <div id="topicDetailHeader" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="backToTopicsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            <span id="backToTopicsLabel">All Courses</span>
+          </button>
+          <div class="min-w-0">
+            <p id="selectedQuizBreadcrumb" class="text-[11px] font-semibold uppercase tracking-wider text-violet-600">Course</p>
+            <h3 id="selectedTopicHeading" class="text-lg font-extrabold text-slate-900 truncate">Course Name</h3>
+          </div>
+        </div>
+        <span id="selectedTopicStats" class="text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shrink-0">0 questions</span>
+      </div>
+
+      <!-- Quick Bulk Paste from Gemini / NotebookLM (Admin only, shown inside a lecture) -->
       <section id="bulkPasteCard" class="hidden bg-[#F5F5F5] rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <i data-lucide="clipboard-paste" class="w-4 h-4 text-violet-600"></i>
-            <h3 class="text-sm font-semibold text-slate-900">Quick Paste from Gemini / NotebookLM</h3>
+            <h3 class="text-sm font-semibold text-slate-900">لصق سريع من Gemini / NotebookLM</h3>
+            <span id="bulkTargetBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-100 text-violet-700"></span>
           </div>
           <button id="copyQuizPromptBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-violet-200 hover:bg-violet-50 text-[11px] font-semibold text-violet-700 transition cursor-pointer">
             <i data-lucide="sparkles" class="w-3 h-3"></i>
-            Copy Prompt
+            نسخ البرومبت
           </button>
-        </div>
-        <div>
-          <input id="bulkTopicInput" type="text" placeholder="Topic for batch (e.g. Epidemiology)" maxlength="40" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:border-violet-500 outline-none text-sm" />
         </div>
         <textarea
           id="bulkPasteInput"
@@ -295,30 +371,15 @@ Answer: B"
           <span id="bulkPasteStatus" class="text-xs font-medium text-slate-500"></span>
           <button id="importBulkBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
             <i data-lucide="wand-2" class="w-4 h-4"></i>
-            Import Questions
+            استيراد الأسئلة
           </button>
         </div>
       </section>
 
-      <!-- Topic Drill-Down Header (shown when inside a topic card) -->
-      <div id="topicDetailHeader" class="hidden bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap">
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="backToTopicsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            All Topics
-          </button>
-          <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-600">Quiz Topic</p>
-            <h3 id="selectedTopicHeading" class="text-lg font-extrabold text-slate-900 truncate">Topic Name</h3>
-          </div>
-        </div>
-        <span id="selectedTopicStats" class="text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shrink-0">0 questions</span>
-      </div>
-
-      <!-- Quiz Topic Cards Grid (top-level view) -->
+      <!-- Quiz Course Cards / Lecture Cards Grid -->
       <div id="topicsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
-      <!-- Questions List (shown inside a selected topic) -->
+      <!-- Questions List (shown inside a selected lecture) -->
       <div id="questionsList" class="hidden space-y-3"></div>
     </div>
 
@@ -435,11 +496,24 @@ Answer: B"
       let lastPoppedKey = null;
       let activeTab = 'lectures';
       let selectedCourse = null;
-      let selectedTopic = null;
+      let selectedQuizCourse = null;
+      let selectedQuizLecture = null;
       const ADMIN_KEY = 'duotrack_admin_unlocked_v1';
       const ADMIN_PIN = '2027';
+      let isInviteView = false;
+      try { const _r = new URLSearchParams(window.location.search).get('room'); isInviteView = !!(_r && _r.trim()); } catch (e) { isInviteView = false; }
       let isAdmin = false;
-      try { isAdmin = localStorage.getItem(ADMIN_KEY) === '1'; } catch (e) { isAdmin = false; }
+      if (!isInviteView) {
+        try { isAdmin = localStorage.getItem(ADMIN_KEY) === '1'; } catch (e) { isAdmin = false; }
+      }
+      const PINK_MODE_KEY = 'duotrack_pink_mode_v1';
+      let pinkMode = false;
+      try { pinkMode = localStorage.getItem(PINK_MODE_KEY) === '1'; } catch (e) { pinkMode = false; }
+      function applyPinkMode() {
+        document.body.classList.toggle('theme-pink', pinkMode);
+        const lbl = document.getElementById('pinkModeLabel');
+        if (lbl) lbl.textContent = pinkMode ? 'الوضع العادي' : 'بينك مود';
+      }
       const revealedIds = new Set();
 
       let channel = null;
@@ -530,7 +604,7 @@ Answer: B"
             if (parsed && Array.isArray(parsed.lectures)) {
               return {
                 activeUser: parsed.activeUser === 'sam' ? 'sam' : 'alex',
-                filter: ['all', 'pending', 'both'].includes(parsed.filter) ? parsed.filter : 'all',
+                filter: ['all', 'pending', 'both', 'review'].includes(parsed.filter) ? parsed.filter : 'all',
                 lectures: parsed.lectures,
                 questions: Array.isArray(parsed.questions) ? parsed.questions : JSON.parse(JSON.stringify(defaultState.questions)),
                 activity: Array.isArray(parsed.activity) ? parsed.activity : []
@@ -542,6 +616,7 @@ Answer: B"
       }
 
       let state = loadState();
+      state.activeUser = isAdmin ? 'alex' : 'sam';
 
       function saveState(broadcast = true) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
@@ -755,29 +830,70 @@ Answer: B"
       }
 
       function renderSwitcher() {
-        const alexBtn = document.getElementById('switchAlex');
-        const samBtn = document.getElementById('switchSam');
+        state.activeUser = isAdmin ? 'alex' : 'sam';
         const isAlex = state.activeUser === 'alex';
-        alexBtn.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${isAlex ? 'bg-violet-50 text-violet-700 ring-1 ring-violet-200 shadow-xs' : 'text-slate-500 hover:bg-slate-50'}`;
-        samBtn.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${!isAlex ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-200 shadow-xs' : 'text-slate-500 hover:bg-slate-50'}`;
+        const badge = document.getElementById('activeAccountBadge');
+        const avatar = document.getElementById('activeAccountAvatar');
+        const nameEl = document.getElementById('activeAccountName');
+        if (badge && avatar && nameEl) {
+          badge.className = `inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-sm font-bold border shadow-sm ${isAlex ? 'bg-violet-50 text-violet-700 border-violet-200' : 'bg-teal-50 text-teal-700 border-teal-200'}`;
+          avatar.className = `w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center ${isAlex ? 'bg-violet-600' : 'bg-teal-600'}`;
+          avatar.textContent = isAlex ? 'م' : 'هـ';
+          nameEl.textContent = isAlex ? 'محمد' : 'هاجر';
+        }
+      }
+
+      function getLecStatus(lec, who) {
+        if (lec.status && lec.status[who]) return lec.status[who];
+        if (lec.completedBy && lec.completedBy[who]) return 'done';
+        return 'todo';
+      }
+
+      function setLecStatus(lec, who, nextStatus) {
+        if (!lec.status) lec.status = { alex: getLecStatus(lec, 'alex'), sam: getLecStatus(lec, 'sam') };
+        if (!lec.completedBy) lec.completedBy = { alex: false, sam: false };
+        lec.status[who] = nextStatus;
+        lec.completedBy[who] = (nextStatus === 'done');
       }
 
       function renderProgress() {
-        const total = state.lectures.length;
-        const alexDone = state.lectures.filter(l => l.completedBy && l.completedBy.alex).length;
-        const samDone = state.lectures.filter(l => l.completedBy && l.completedBy.sam).length;
-        const alexPct = total === 0 ? 0 : Math.round((alexDone / total) * 100);
-        const samPct = total === 0 ? 0 : Math.round((samDone / total) * 100);
-        const combinedPct = total === 0 ? 0 : Math.round(((alexDone + samDone) / (total * 2)) * 100);
+        const courseMap = new Map();
+        state.lectures.forEach(lec => {
+          const name = (lec.course || 'General').trim() || 'General';
+          const key = name.toLowerCase();
+          if (!courseMap.has(key)) courseMap.set(key, { name, lectures: [] });
+          courseMap.get(key).lectures.push(lec);
+        });
+        const courses = Array.from(courseMap.values());
 
-        document.getElementById('overallHeading').textContent = `${combinedPct}% Complete`;
-        document.getElementById('overallBar').style.width = `${combinedPct}%`;
-        document.getElementById('alexCount').textContent = `${alexDone}/${total}`;
-        document.getElementById('samCount').textContent = `${samDone}/${total}`;
-        document.getElementById('alexPct').textContent = `${alexPct}%`;
-        document.getElementById('samPct').textContent = `${samPct}%`;
-        document.getElementById('alexBar').style.width = `${alexPct}%`;
-        document.getElementById('samBar').style.width = `${samPct}%`;
+        const renderBox = (elId, who, barClass) => {
+          const box = document.getElementById(elId);
+          if (!box) return;
+          if (courses.length === 0) {
+            box.innerHTML = '<p class="text-xs text-violet-200/70">No courses yet</p>';
+            return;
+          }
+          box.innerHTML = courses.map(c => {
+            const total = c.lectures.length;
+            const done = c.lectures.filter(l => getLecStatus(l, who) === 'done').length;
+            const rev = c.lectures.filter(l => getLecStatus(l, who) === 'review').length;
+            const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold text-violet-100 truncate">${escapeHtml(c.name)}</span>
+                  <span class="font-bold text-white tabular-nums shrink-0">${done}/${total}${rev > 0 ? ` <span class="text-amber-300 font-semibold">(${rev} rev)</span>` : ''}</span>
+                </div>
+                <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                  <div class="h-full ${barClass} rounded-full progress-fill" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        };
+
+        renderBox('heroBreakdownAlex', 'alex', 'bg-violet-400');
+        renderBox('heroBreakdownSam', 'sam', 'bg-teal-400');
       }
 
       function renderFilters() {
@@ -794,8 +910,9 @@ Answer: B"
 
       function getFilteredLectures() {
         const base = selectedCourse ? getCourseLectures(selectedCourse) : state.lectures;
-        if (state.filter === 'both') return base.filter(l => l.completedBy && l.completedBy.alex && l.completedBy.sam);
-        if (state.filter === 'pending') return base.filter(l => !(l.completedBy && l.completedBy.alex && l.completedBy.sam));
+        if (state.filter === 'both') return base.filter(l => getLecStatus(l, 'alex') === 'done' && getLecStatus(l, 'sam') === 'done');
+        if (state.filter === 'review') return base.filter(l => getLecStatus(l, state.activeUser) === 'review');
+        if (state.filter === 'pending') return base.filter(l => !(getLecStatus(l, 'alex') === 'done' && getLecStatus(l, 'sam') === 'done'));
         return base;
       }
 
@@ -817,9 +934,9 @@ Answer: B"
 
         grid.innerHTML = courses.map((course, idx) => {
           const total = course.lectures.length;
-          const alexDone = course.lectures.filter(l => l.completedBy && l.completedBy.alex).length;
-          const samDone = course.lectures.filter(l => l.completedBy && l.completedBy.sam).length;
-          const bothDone = course.lectures.filter(l => l.completedBy && l.completedBy.alex && l.completedBy.sam).length;
+          const alexDone = course.lectures.filter(l => getLecStatus(l, 'alex') === 'done').length;
+          const samDone = course.lectures.filter(l => getLecStatus(l, 'sam') === 'done').length;
+          const bothDone = course.lectures.filter(l => getLecStatus(l, 'alex') === 'done' && getLecStatus(l, 'sam') === 'done').length;
           const pct = total === 0 ? 0 : Math.round(((alexDone + samDone) / (total * 2)) * 100);
           const allComplete = total > 0 && bothDone === total;
 
@@ -834,7 +951,7 @@ Answer: B"
                   <h4 class="text-lg font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(course.name)}</h4>
                 </div>
                 <span class="w-9 h-9 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </span>
               </div>
               <div class="space-y-1.5 mt-auto">
@@ -882,40 +999,74 @@ Answer: B"
         const courseLecs = getCourseLectures(selectedCourse);
         const bothDoneCount = courseLecs.filter(l => l.completedBy && l.completedBy.alex && l.completedBy.sam).length;
         document.getElementById('selectedCourseHeading').textContent = selectedCourse;
-        document.getElementById('selectedCourseStats').textContent = `${bothDoneCount}/${courseLecs.length} both done`;
+        document.getElementById('selectedCourseStats').textContent = `${bothDoneCount}/${courseLecs.length} الاثنين خلصوا`;
         const filtered = getFilteredLectures();
-        document.getElementById('lectureCountLabel').textContent = `${filtered.length} ${filtered.length === 1 ? 'lecture' : 'lectures'}`;
+        document.getElementById('lectureCountLabel').textContent = `${filtered.length} محاضرة`;
         if (filtered.length === 0) {
           list.innerHTML = `<div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-semibold text-slate-700 mb-1">No lectures match this filter</p><p class="text-xs text-slate-500">Add a new lecture above or switch to "All".</p></div>`;
           return;
         }
-        list.innerHTML = filtered.map((lec, idx) => {
-          const alexDone = Boolean(lec.completedBy && lec.completedBy.alex);
-          const samDone = Boolean(lec.completedBy && lec.completedBy.sam);
-          const bothDone = alexDone && samDone;
-          let badgeHtml = '';
-          if (bothDone) badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="sparkles" class="w-3 h-3"></i>Both done!</span>`;
-          else if (alexDone && !samDone) badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">في انتظار هاجر</span>`;
-          else if (!alexDone && samDone) badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">في انتظار محمد</span>`;
-          else badgeHtml = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">Not started</span>`;
+        const me = state.activeUser;
+        const other = me === 'alex' ? 'sam' : 'alex';
+        const meName = userLabel(me);
+        const otherName = userLabel(other);
 
-          const alexPop = lastPoppedKey === `${lec.id}:alex` ? 'pop-check' : '';
-          const samPop = lastPoppedKey === `${lec.id}:sam` ? 'pop-check' : '';
+        list.innerHTML = filtered.map((lec, idx) => {
+          const mySt = getLecStatus(lec, me);
+          const otherSt = getLecStatus(lec, other);
+          const bothDone = mySt === 'done' && otherSt === 'done';
+
+          let topBadge = '';
+          if (bothDone) {
+            topBadge = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="sparkles" class="w-3 h-3"></i>الاثنين خلصوا!</span>`;
+          } else if (mySt === 'review') {
+            topBadge = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">للمراجعة</span>`;
+          } else if (mySt === 'done') {
+            topBadge = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">في انتظار ${otherName}</span>`;
+          } else {
+            topBadge = `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">لسه مبدأتش</span>`;
+          }
+
+          let otherBadge = '';
+          if (otherSt === 'done') {
+            otherBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>${otherName}: خلصتها</span>`;
+          } else if (otherSt === 'review') {
+            otherBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>${otherName}: مراجعة</span>`;
+          } else {
+            otherBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-50 text-slate-400 border border-slate-200"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${otherName}: لسه</span>`;
+          }
+
+          const popCls = lastPoppedKey === `${lec.id}:${me}` ? 'pop-check' : '';
+          const myColor = me === 'alex' ? 'bg-violet-600 border-violet-600' : 'bg-teal-600 border-teal-600';
+
           return `
-            <article class="card-enter bg-white rounded-3xl border ${bothDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} p-4 sm:p-5 shadow-sm transition-colors duration-300" style="animation-delay: ${Math.min(idx * 40, 200)}ms">
+            <article class="card-enter bg-white rounded-3xl border ${bothDone ? 'border-emerald-200 bg-emerald-50/20' : mySt === 'review' ? 'border-amber-200' : 'border-slate-200'} p-4 sm:p-5 shadow-sm transition-colors duration-300" style="animation-delay: ${Math.min(idx * 40, 200)}ms">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap mb-1.5">
                     <span class="text-[11px] font-semibold uppercase tracking-wide text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md">${escapeHtml(lec.course)}</span>
-                    ${badgeHtml}
+                    ${topBadge}
                   </div>
                   <h4 class="text-base font-semibold ${bothDone ? 'text-slate-600 line-through decoration-emerald-500/70' : 'text-slate-900'} break-words">${escapeHtml(lec.title)}</h4>
                 </div>
                 ${isAdmin ? `<button type="button" data-action="delete" data-id="${escapeHtml(lec.id)}" aria-label="Delete lecture" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
               </div>
-              <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
-                <button type="button" data-action="toggle" data-user="alex" data-id="${escapeHtml(lec.id)}" class="${alexPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${alexDone ? 'bg-violet-600 text-white border-violet-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-violet-300 hover:bg-violet-50/60'}"><i data-lucide="${alexDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>محمد ${alexDone ? 'done' : 'mark done'}</button>
-                <button type="button" data-action="toggle" data-user="sam" data-id="${escapeHtml(lec.id)}" class="${samPop} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer border ${samDone ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-300 hover:bg-teal-50/60'}"><i data-lucide="${samDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>هاجر ${samDone ? 'done' : 'mark done'}</button>
+
+              <!-- Figma-style Big Check-Off Button + Review & Read-Only Partner Status -->
+              <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+                <button type="button" data-action="set-done" data-id="${escapeHtml(lec.id)}" class="${popCls} w-full py-3.5 px-5 rounded-2xl text-base font-extrabold transition-all duration-200 cursor-pointer flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] ${mySt === 'done' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-violet-600 hover:bg-violet-700 text-white'}">
+                  <span>${me === 'sam' ? (mySt === 'done' ? 'خلصتي المحاضرة دي' : 'علّمي إنك خلصتي') : (mySt === 'done' ? 'خلصت المحاضرة دي' : 'علّم إنك خلصت')}</span>
+                  <i data-lucide="${mySt === 'done' ? 'check-circle-2' : 'check'}" class="w-5 h-5 stroke-[2.5]"></i>
+                </button>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button type="button" data-action="set-review" data-id="${escapeHtml(lec.id)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer border ${mySt === 'review' ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-300 hover:bg-amber-50'}">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    ${mySt === 'review' ? 'في المراجعة' : 'إضافة للمراجعة'}
+                  </button>
+                  <!-- Read-only Partner Status -->
+                  <div class="pointer-events-none select-none">${otherBadge}</div>
+                </div>
               </div>
             </article>
           `;
@@ -938,52 +1089,78 @@ Answer: B"
         document.getElementById('quizCountBadge').textContent = (state.questions || []).length;
       }
 
-      function getTopicQuestions(topicName) {
-        const key = (topicName || 'General').trim().toLowerCase();
-        return (state.questions || []).filter(q => ((q.topic || 'General').trim().toLowerCase()) === key);
+      function getQuestionCourse(q) {
+        return ((q && q.course) ? q.course : 'General').trim() || 'General';
+      }
+      function getQuestionLecture(q) {
+        return ((q && (q.lecture || q.topic)) ? (q.lecture || q.topic) : 'General').trim() || 'General';
+      }
+      function getQuizCourses() {
+        const map = new Map();
+        (state.lectures || []).forEach(l => {
+          const name = (l.course || 'General').trim() || 'General';
+          const key = name.toLowerCase();
+          if (!map.has(key)) map.set(key, { name, lectures: [], questions: [] });
+          const lecTitle = (l.title || '').trim();
+          if (lecTitle && !map.get(key).lectures.some(x => x.toLowerCase() === lecTitle.toLowerCase())) {
+            map.get(key).lectures.push(lecTitle);
+          }
+        });
+        (state.questions || []).forEach(q => {
+          const cName = getQuestionCourse(q);
+          const lName = getQuestionLecture(q);
+          const key = cName.toLowerCase();
+          if (!map.has(key)) map.set(key, { name: cName, lectures: [], questions: [] });
+          map.get(key).questions.push(q);
+          if (lName && !map.get(key).lectures.some(x => x.toLowerCase() === lName.toLowerCase())) {
+            map.get(key).lectures.push(lName);
+          }
+        });
+        return Array.from(map.values());
+      }
+      function getQuizLectureQuestions(courseName, lectureName) {
+        const cKey = (courseName || 'General').trim().toLowerCase();
+        const lKey = (lectureName || 'General').trim().toLowerCase();
+        return (state.questions || []).filter(q =>
+          getQuestionCourse(q).toLowerCase() === cKey && getQuestionLecture(q).toLowerCase() === lKey
+        );
       }
 
-      function renderTopicsGrid(isCorrectFor) {
+      function renderQuizCoursesGrid(isCorrectFor) {
         const grid = document.getElementById('topicsGrid');
-        const map = new Map();
-        (state.questions || []).forEach(q => {
-          const name = (q.topic || 'General').trim() || 'General';
-          const key = name.toLowerCase();
-          if (!map.has(key)) map.set(key, { name, questions: [] });
-          map.get(key).questions.push(q);
-        });
-        const topics = Array.from(map.values());
+        const courses = getQuizCourses();
 
-        if (topics.length === 0) {
-          grid.innerHTML = `<div class="sm:col-span-2 bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-semibold text-slate-700 mb-1">No quiz topics yet</p><p class="text-xs text-slate-500">Paste questions above and their topic card will appear here automatically.</p></div>`;
+        if (courses.length === 0) {
+          grid.innerHTML = `<div class="sm:col-span-2 bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-semibold text-slate-700 mb-1">No courses yet</p><p class="text-xs text-slate-500">Add a course and lectures in the Lectures tab first.</p></div>`;
           return;
         }
 
-        grid.innerHTML = topics.map((t, idx) => {
-          const total = t.questions.length;
-          const alexRight = t.questions.filter(q => isCorrectFor(q, 'alex')).length;
-          const samRight = t.questions.filter(q => isCorrectFor(q, 'sam')).length;
-          const bothRight = t.questions.filter(q => isCorrectFor(q, 'alex') && isCorrectFor(q, 'sam')).length;
+        grid.innerHTML = courses.map((c, idx) => {
+          const total = c.questions.length;
+          const lecCount = c.lectures.length;
+          const alexRight = c.questions.filter(q => isCorrectFor(q, 'alex')).length;
+          const samRight = c.questions.filter(q => isCorrectFor(q, 'sam')).length;
+          const bothRight = c.questions.filter(q => isCorrectFor(q, 'alex') && isCorrectFor(q, 'sam')).length;
           const pct = total === 0 ? 0 : Math.round(((alexRight + samRight) / (total * 2)) * 100);
           const allDone = total > 0 && bothRight === total;
 
           return `
-            <button type="button" data-open-topic="${escapeHtml(t.name)}" class="card-enter text-left bg-white hover:border-violet-300 hover:shadow-md active:scale-[0.99] rounded-3xl border ${allDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} p-5 shadow-sm transition cursor-pointer flex flex-col gap-3" style="animation-delay:${Math.min(idx * 45, 220)}ms">
+            <button type="button" data-open-quiz-course="${escapeHtml(c.name)}" class="card-enter text-left bg-white hover:border-violet-300 hover:shadow-md active:scale-[0.99] rounded-3xl border ${allDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} p-5 shadow-sm transition cursor-pointer flex flex-col gap-3" style="animation-delay:${Math.min(idx * 45, 220)}ms">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide ${allDone ? 'text-emerald-700 bg-emerald-50' : 'text-violet-600 bg-violet-50'} px-2.5 py-0.5 rounded-full mb-2">
-                    <i data-lucide="help-circle" class="w-3 h-3"></i>
-                    ${total} ${total === 1 ? 'question' : 'questions'}
+                    <i data-lucide="book-open" class="w-3 h-3"></i>
+                    ${lecCount} ${lecCount === 1 ? 'lecture' : 'lectures'} · ${total} Q
                   </span>
-                  <h4 class="text-lg font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(t.name)}</h4>
+                  <h4 class="text-lg font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(c.name)}</h4>
                 </div>
                 <span class="w-9 h-9 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </span>
               </div>
               <div class="space-y-1.5 mt-auto">
                 <div class="flex items-center justify-between text-xs font-semibold text-slate-600 tabular-nums">
-                  <span>${pct}% score</span>
+                  <span>${total === 0 ? 'No questions yet' : `${pct}% score`}</span>
                   <span class="flex items-center gap-2.5">
                     <span class="text-violet-700">محمد ${alexRight}/${total}</span>
                     <span class="text-teal-700">هاجر ${samRight}/${total}</span>
@@ -998,11 +1175,65 @@ Answer: B"
         }).join('');
       }
 
+      function renderQuizLecturesGrid(courseObj, isCorrectFor) {
+        const grid = document.getElementById('topicsGrid');
+        const lectures = courseObj.lectures || [];
+
+        if (lectures.length === 0) {
+          grid.innerHTML = `<div class="sm:col-span-2 bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-semibold text-slate-700 mb-1">No lectures in this course</p><p class="text-xs text-slate-500">Add lectures under ${escapeHtml(courseObj.name)} in the Lectures tab.</p></div>`;
+          return;
+        }
+
+        grid.innerHTML = lectures.map((lecTitle, idx) => {
+          const qs = getQuizLectureQuestions(courseObj.name, lecTitle);
+          const total = qs.length;
+          const alexRight = qs.filter(q => isCorrectFor(q, 'alex')).length;
+          const samRight = qs.filter(q => isCorrectFor(q, 'sam')).length;
+          const bothRight = qs.filter(q => isCorrectFor(q, 'alex') && isCorrectFor(q, 'sam')).length;
+          const pct = total === 0 ? 0 : Math.round(((alexRight + samRight) / (total * 2)) * 100);
+          const allDone = total > 0 && bothRight === total;
+
+          return `
+            <button type="button" data-open-quiz-lecture="${escapeHtml(lecTitle)}" class="card-enter text-left bg-white hover:border-violet-300 hover:shadow-md active:scale-[0.99] rounded-3xl border ${allDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} p-4 sm:p-5 shadow-sm transition cursor-pointer flex flex-col gap-3" style="animation-delay:${Math.min(idx * 35, 210)}ms">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide ${allDone ? 'text-emerald-700 bg-emerald-50' : (total > 0 ? 'text-violet-600 bg-violet-50' : 'text-slate-500 bg-slate-100')} px-2.5 py-0.5 rounded-full mb-2">
+                    <i data-lucide="help-circle" class="w-3 h-3"></i>
+                    ${total} ${total === 1 ? 'question' : 'questions'}
+                  </span>
+                  <h4 class="text-base font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(lecTitle)}</h4>
+                </div>
+                <span class="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="space-y-1.5 mt-auto">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-600 tabular-nums">
+                  <span>${total === 0 ? 'Tap to open' : `${pct}% score`}</span>
+                  <span class="flex items-center gap-2.5">
+                    <span class="text-violet-700">محمد ${alexRight}/${total}</span>
+                    <span class="text-teal-700">هاجر ${samRight}/${total}</span>
+                  </span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${allDone ? 'bg-emerald-500' : 'bg-violet-600'} rounded-full progress-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
       function renderQuiz() {
         if (!Array.isArray(state.questions)) state.questions = [];
         const grid = document.getElementById('topicsGrid');
         const list = document.getElementById('questionsList');
         const detailHeader = document.getElementById('topicDetailHeader');
+        const bulk = document.getElementById('bulkPasteCard');
+        const bulkBadge = document.getElementById('bulkTargetBadge');
+        const backLabel = document.getElementById('backToTopicsLabel');
+        const breadcrumb = document.getElementById('selectedQuizBreadcrumb');
+
         const total = state.questions.length;
         const isCorrectFor = (q, who) => {
           const a = q.answers ? q.answers[who] : null;
@@ -1010,31 +1241,65 @@ Answer: B"
         };
         const alexRight = state.questions.filter(q => isCorrectFor(q, 'alex')).length;
         const samRight = state.questions.filter(q => isCorrectFor(q, 'sam')).length;
-        document.getElementById('quizSummaryHeading').textContent = total === 1 ? '1 question ready' : `${total} questions ready`;
+        document.getElementById('quizSummaryHeading').textContent = `${total} سؤال جاهز`;
         document.getElementById('quizScoreAlex').textContent = `${alexRight}/${total}`;
         document.getElementById('quizScoreSam').textContent = `${samRight}/${total}`;
 
-        if (selectedTopic && getTopicQuestions(selectedTopic).length === 0) {
-          selectedTopic = null;
+        const courses = getQuizCourses();
+        const activeCourseObj = selectedQuizCourse
+          ? courses.find(c => c.name.toLowerCase() === selectedQuizCourse.toLowerCase())
+          : null;
+        if (selectedQuizCourse && !activeCourseObj) {
+          selectedQuizCourse = null;
+          selectedQuizLecture = null;
         }
 
-        if (!selectedTopic) {
+        // Level 1: Course Cards
+        if (!selectedQuizCourse) {
           grid.classList.remove('hidden');
           list.classList.add('hidden');
           detailHeader.classList.add('hidden');
-          renderTopicsGrid(isCorrectFor);
+          if (bulk) bulk.classList.add('hidden');
+          renderQuizCoursesGrid(isCorrectFor);
           return;
         }
 
+        // Level 2: Lecture Cards inside the selected Course
+        if (!selectedQuizLecture) {
+          grid.classList.remove('hidden');
+          list.classList.add('hidden');
+          detailHeader.classList.remove('hidden');
+          if (bulk) bulk.classList.add('hidden');
+          const cTotal = activeCourseObj.questions.length;
+          const cAlex = activeCourseObj.questions.filter(q => isCorrectFor(q, 'alex')).length;
+          const cSam = activeCourseObj.questions.filter(q => isCorrectFor(q, 'sam')).length;
+          if (backLabel) backLabel.textContent = 'كل المواد';
+          if (breadcrumb) breadcrumb.textContent = 'محاضرات المادة';
+          document.getElementById('selectedTopicHeading').textContent = activeCourseObj.name;
+          document.getElementById('selectedTopicStats').textContent = `${cTotal} Q · محمد ${cAlex}/${cTotal} · هاجر ${cSam}/${cTotal}`;
+          renderQuizLecturesGrid(activeCourseObj, isCorrectFor);
+          return;
+        }
+
+        // Level 3: Questions inside the selected Lecture
         grid.classList.add('hidden');
         list.classList.remove('hidden');
         detailHeader.classList.remove('hidden');
+        if (bulk) bulk.classList.toggle('hidden', !isAdmin);
+        if (bulkBadge) bulkBadge.textContent = `${activeCourseObj.name} → ${selectedQuizLecture}`;
+        if (backLabel) backLabel.textContent = activeCourseObj.name;
+        if (breadcrumb) breadcrumb.textContent = activeCourseObj.name;
 
-        const topicQs = getTopicQuestions(selectedTopic);
+        const topicQs = getQuizLectureQuestions(activeCourseObj.name, selectedQuizLecture);
         const tAlex = topicQs.filter(q => isCorrectFor(q, 'alex')).length;
         const tSam = topicQs.filter(q => isCorrectFor(q, 'sam')).length;
-        document.getElementById('selectedTopicHeading').textContent = selectedTopic;
+        document.getElementById('selectedTopicHeading').textContent = selectedQuizLecture;
         document.getElementById('selectedTopicStats').textContent = `محمد ${tAlex}/${topicQs.length} · هاجر ${tSam}/${topicQs.length}`;
+
+        if (topicQs.length === 0) {
+          list.innerHTML = `<div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-semibold text-slate-700 mb-1">No questions for this lecture yet</p><p class="text-xs text-slate-500">${isAdmin ? 'Paste questions above to add them directly to this lecture.' : 'Questions added by محمد will appear here live.'}</p></div>`;
+          return;
+        }
 
         const letters = ['A', 'B', 'C', 'D'];
         const me = state.activeUser;
@@ -1172,7 +1437,72 @@ Answer: B"
         }).join('');
       }
 
+      const EXAM_DATES = [
+        {
+          id: 'geriatric',
+          course: 'Geriatric Nursing',
+          label: 'مسنين',
+          dateText: 'الاثنين 11 يناير · 12:00 ظهراً',
+          iso: '2027-01-11T12:00:00+02:00'
+        },
+        {
+          id: 'research',
+          course: 'Research',
+          label: 'ريسيرش',
+          dateText: 'الأربعاء 13 يناير · 9:00 صباحاً',
+          iso: '2027-01-13T09:00:00+02:00'
+        }
+      ];
+
+      function renderExamCountdown() {
+        const container = document.getElementById('examCountdownSection');
+        if (!container) return;
+        const now = Date.now();
+        container.innerHTML = EXAM_DATES.map((ex) => {
+          const target = new Date(ex.iso).getTime();
+          const diff = target - now;
+          let badgeText = '';
+          let badgeCls = 'bg-violet-50 text-violet-700 border-violet-200';
+          if (diff <= 0) {
+            const passedHours = Math.abs(diff) / 36e5;
+            if (passedHours < 3) {
+              badgeText = 'الامتحان شغّال — بالتوفيق!';
+              badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            } else {
+              badgeText = 'خلص الامتحان ✓';
+              badgeCls = 'bg-slate-100 text-slate-500 border-slate-200';
+            }
+          } else {
+            const days = Math.floor(diff / 86400000);
+            const hours = Math.floor((diff % 86400000) / 3600000);
+            const mins = Math.floor((diff % 3600000) / 60000);
+            if (days === 0) {
+              badgeText = `النهاردة! باقي ${hours} س · ${mins} د`;
+              badgeCls = 'bg-rose-50 text-rose-700 border-rose-200';
+            } else {
+              badgeText = `باقي ${days} يوم · ${hours} س`;
+              if (days <= 3) badgeCls = 'bg-amber-50 text-amber-700 border-amber-200';
+            }
+          }
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-violet-600 shrink-0"></i>
+                  <span class="text-xs font-extrabold text-slate-900 truncate" dir="ltr">${escapeHtml(ex.course)}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">(${escapeHtml(ex.label)})</span>
+                </div>
+                <p class="text-[11px] font-medium text-slate-500">${escapeHtml(ex.dateText)}</p>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold border whitespace-nowrap tabular-nums shrink-0 ${badgeCls}">${badgeText}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderAll() {
+        applyPinkMode();
+        renderExamCountdown();
         renderSwitcher();
         renderProgress();
         renderFilters();
@@ -1185,8 +1515,12 @@ Answer: B"
       }
 
       // Listeners
-      document.getElementById('switchAlex').addEventListener('click', () => { state.activeUser = 'alex'; saveState(false); renderAll(); showToast('تم التبديل إلى محمد'); });
-      document.getElementById('switchSam').addEventListener('click', () => { state.activeUser = 'sam'; saveState(false); renderAll(); showToast('تم التبديل إلى هاجر', 'teal'); });
+      document.getElementById('pinkModeToggleBtn').addEventListener('click', () => {
+        pinkMode = !pinkMode;
+        try { localStorage.setItem(PINK_MODE_KEY, pinkMode ? '1' : '0'); } catch (e) {}
+        applyPinkMode();
+        showToast(pinkMode ? 'تم تفعيل بينك مود' : 'رجعنا للوضع العادي');
+      });
 
       document.getElementById('addLectureForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1196,7 +1530,7 @@ Answer: B"
         const course = c.value.trim();
         const title = t.value.trim();
         if (!course || !title) return;
-        state.lectures.unshift({ id: 'lec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), course, title, completedBy: { alex: false, sam: false }, createdAt: Date.now() });
+        state.lectures.unshift({ id: 'lec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), course, title, completedBy: { alex: false, sam: false }, status: { alex: 'todo', sam: 'todo' }, createdAt: Date.now() });
         addActivity(state.activeUser, `added "${title}" (${course})`);
         c.value = selectedCourse ? selectedCourse : ''; t.value = '';
         saveState(true); renderAll();
@@ -1231,18 +1565,26 @@ Answer: B"
         const id = btn.dataset.id;
         const lecture = state.lectures.find(l => l.id === id);
         if (!lecture) return;
-        if (action === 'toggle') {
-          const user = btn.dataset.user === 'sam' ? 'sam' : 'alex';
-          if (!lecture.completedBy) lecture.completedBy = { alex: false, sam: false };
-          const prevBoth = lecture.completedBy.alex && lecture.completedBy.sam;
-          lecture.completedBy[user] = !lecture.completedBy[user];
-          lastPoppedKey = `${id}:${user}`;
-          addActivity(user, `${lecture.completedBy[user] ? 'completed' : 'unchecked'} "${lecture.title}"`);
+        if (action === 'set-done') {
+          const me = state.activeUser;
+          const prevSt = getLecStatus(lecture, me);
+          const prevBoth = getLecStatus(lecture, 'alex') === 'done' && getLecStatus(lecture, 'sam') === 'done';
+          const nextSt = prevSt === 'done' ? 'todo' : 'done';
+          setLecStatus(lecture, me, nextSt);
+          lastPoppedKey = `${id}:${me}`;
           saveState(true); renderAll();
-          if (!prevBoth && lecture.completedBy.alex && lecture.completedBy.sam) {
+          if (!prevBoth && getLecStatus(lecture, 'alex') === 'done' && getLecStatus(lecture, 'sam') === 'done') {
             celebrateBothDone();
-            showToast(`محمد وهاجر finished "${lecture.title}"!`, 'emerald');
+            showToast(`محمد وهاجر خلصوا "${lecture.title}"!`, 'emerald');
           }
+        } else if (action === 'set-review') {
+          const me = state.activeUser;
+          const prevSt = getLecStatus(lecture, me);
+          const nextSt = prevSt === 'review' ? 'todo' : 'review';
+          setLecStatus(lecture, me, nextSt);
+          lastPoppedKey = `${id}:${me}`;
+          saveState(true); renderAll();
+          showToast(nextSt === 'review' ? 'تمت إضافة المحاضرة للمراجعة' : 'تمت إزالتها من المراجعة');
         } else if (action === 'delete') {
           if (!isAdmin) { showToast('التعديل متاح للأدمن فقط'); return; }
           state.lectures = state.lectures.filter(l => l.id !== id);
@@ -1271,27 +1613,31 @@ Answer: B"
 
       function updateAdminUI() {
         const btn = document.getElementById('adminToggleBtn');
+        const inviteBtn = document.getElementById('headerInviteBtn');
         const icon = document.getElementById('adminToggleIcon');
         const text = document.getElementById('adminToggleText');
         const addLec = document.getElementById('addLectureForm');
         const bulk = document.getElementById('bulkPasteCard');
-        if (btn && icon && text) {
+        if (inviteBtn) inviteBtn.classList.toggle('hidden', isInviteView);
+        if (btn) btn.classList.toggle('hidden', isInviteView);
+        if (btn && icon && text && !isInviteView) {
           if (isAdmin) {
             btn.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-violet-600 text-white border border-violet-600 hover:bg-violet-700 transition cursor-pointer';
             icon.setAttribute('data-lucide', 'unlock');
-            text.textContent = 'Admin: محمد';
+            text.textContent = 'أدمن: محمد';
           } else {
             btn.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition cursor-pointer';
             icon.setAttribute('data-lucide', 'lock');
-            text.textContent = 'Guest View';
+            text.textContent = 'دخول الأدمن';
           }
         }
         if (addLec) addLec.classList.toggle('hidden', !isAdmin);
-        if (bulk) bulk.classList.toggle('hidden', !isAdmin);
+        if (bulk) bulk.classList.toggle('hidden', !(isAdmin && selectedQuizCourse && selectedQuizLecture));
       }
 
       const adminModal = document.getElementById('adminModal');
       function openAdminModal() {
+        if (isInviteView) return;
         document.getElementById('adminPinError').classList.add('hidden');
         document.getElementById('adminPinInput').value = '';
         adminModal.classList.remove('hidden');
@@ -1305,9 +1651,10 @@ Answer: B"
       document.getElementById('adminToggleBtn').addEventListener('click', () => {
         if (isAdmin) {
           isAdmin = false;
+          state.activeUser = 'sam';
           try { localStorage.setItem(ADMIN_KEY, '0'); } catch (e) {}
           renderAll();
-          showToast('تم تفعيل وضع العرض فقط (Guest)');
+          showToast('رجعت لحساب هاجر');
         } else {
           openAdminModal();
         }
@@ -1321,6 +1668,7 @@ Answer: B"
         const pin = document.getElementById('adminPinInput').value.trim();
         if (pin === ADMIN_PIN) {
           isAdmin = true;
+          state.activeUser = 'alex';
           try { localStorage.setItem(ADMIN_KEY, '1'); } catch (e) {}
           closeAdminModal();
           renderAll();
@@ -1374,7 +1722,7 @@ Answer: B"
       document.getElementById('tabQuizBtn').addEventListener('click', () => { activeTab = 'quiz'; renderTabs(); renderQuiz(); if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); });
 
       // Smart Bulk Parser: supports BOTH (1) Q + "Correct Answer: <text>" flashcards AND (2) A/B/C/D MCQs (EN + AR)
-      function parseBulkQuestions(rawText, defaultTopic) {
+      function parseBulkQuestions(rawText, defaultCourse, defaultLecture) {
         const lines = (rawText || '').replace(/\r\n?/g, '\n').split('\n');
         const questions = [];
         let cur = null;
@@ -1393,7 +1741,9 @@ Answer: B"
             questions.push({
               id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + questions.length,
               type: 'mcq',
-              topic: defaultTopic || 'General',
+              course: defaultCourse || 'General',
+              lecture: defaultLecture || 'General',
+              topic: defaultLecture || 'General',
               text: cur.text.trim(),
               options: cur.options.slice(0, 4).map(o => o.trim()),
               correctIndex: idx,
@@ -1404,7 +1754,9 @@ Answer: B"
             questions.push({
               id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + questions.length,
               type: 'qa',
-              topic: defaultTopic || 'General',
+              course: defaultCourse || 'General',
+              lecture: defaultLecture || 'General',
+              topic: defaultLecture || 'General',
               text: cur.text.trim(),
               answerText: cur.answerText.trim(),
               answers: { alex: null, sam: null },
@@ -1490,10 +1842,10 @@ Answer: B`;
 
       document.getElementById('importBulkBtn').addEventListener('click', () => {
         if (!isAdmin) { showToast('التعديل متاح للأدمن فقط'); return; }
+        if (!selectedQuizCourse || !selectedQuizLecture) { showToast('افتح المادة والمحاضرة الأول عشان تضيف الأسئلة جواها'); return; }
         const input = document.getElementById('bulkPasteInput');
-        const topic = document.getElementById('bulkTopicInput').value.trim() || 'General';
         const status = document.getElementById('bulkPasteStatus');
-        const parsed = parseBulkQuestions(input.value, topic);
+        const parsed = parseBulkQuestions(input.value, selectedQuizCourse, selectedQuizLecture);
         if (parsed.length === 0) {
           status.className = 'text-xs font-semibold text-rose-600';
           status.textContent = 'No questions found. Use A) B) C) D) and Answer: B format.';
@@ -1508,21 +1860,34 @@ Answer: B`;
         showToast(`Imported ${parsed.length} questions live!`, 'emerald');
       });
 
-      // Quiz Topic Cards Navigation Listeners
+      // Quiz Course -> Lecture Navigation Listeners
       document.getElementById('topicsGrid').addEventListener('click', (e) => {
-        const card = e.target.closest('button[data-open-topic]');
-        if (!card) return;
-        selectedTopic = card.dataset.openTopic;
-        const tInput = document.getElementById('bulkTopicInput');
-        if (tInput) tInput.value = selectedTopic;
-        renderQuiz();
-        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        const cCard = e.target.closest('button[data-open-quiz-course]');
+        if (cCard) {
+          selectedQuizCourse = cCard.dataset.openQuizCourse;
+          selectedQuizLecture = null;
+          renderQuiz();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+          return;
+        }
+        const lCard = e.target.closest('button[data-open-quiz-lecture]');
+        if (lCard) {
+          selectedQuizLecture = lCard.dataset.openQuizLecture;
+          const st = document.getElementById('bulkPasteStatus');
+          if (st) st.textContent = '';
+          renderQuiz();
+          if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        }
       });
 
       document.getElementById('backToTopicsBtn').addEventListener('click', () => {
-        selectedTopic = null;
-        const tInput = document.getElementById('bulkTopicInput');
-        if (tInput) tInput.value = '';
+        if (selectedQuizLecture) {
+          selectedQuizLecture = null;
+        } else {
+          selectedQuizCourse = null;
+        }
+        const st = document.getElementById('bulkPasteStatus');
+        if (st) st.textContent = '';
         renderQuiz();
         if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
       });
@@ -1580,6 +1945,7 @@ Answer: B`;
       });
 
       renderAll();
+      setInterval(renderExamCountdown, 60000);
 
       (function initCloudSync() {
         let savedCloud = null;
